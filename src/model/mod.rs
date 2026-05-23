@@ -6,7 +6,13 @@
 pub type Numeric = rust_decimal::Decimal;
 
 pub mod body;
+pub mod db;
 pub mod enums;
 pub mod faction;
+pub mod projection;
 pub mod station;
 pub mod system;
+
+#[cfg(test)]
+mod tests;
+

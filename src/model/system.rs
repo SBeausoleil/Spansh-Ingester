@@ -11,7 +11,7 @@ use crate::model::station::Station;
 use crate::model::Numeric;
 
 /// The top-level JSON shape of a Spansh galaxy dump.
-pub type GalaxyDump = Vec<GalaxySystem>;
+pub type GalaxyDump = Vec<StarSystem>;
 
 /// Coordinates of a system.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -60,7 +60,7 @@ pub struct ThargoidWar {
 /// A full system entry from the Spansh dump.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct GalaxySystem {
+pub struct StarSystem {
     /// 64-bit system identifier.
     pub id64: u64,
     /// System name.
