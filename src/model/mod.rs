@@ -9,7 +9,6 @@ pub mod body;
 pub mod db;
 pub mod enums;
 pub mod faction;
-pub mod projection;
 pub mod station;
 pub mod system;
 

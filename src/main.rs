@@ -4,6 +4,7 @@ use exn::{Result, ResultExt};
 mod parser;
 mod ingester_conf;
 mod model;
+pub mod dao;
 
 fn main() {
     if let Err(e) = run() {

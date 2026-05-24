@@ -114,16 +114,26 @@ impl std::error::Error for ProjectionError {}
 /// tables (`station`, `body_belt_ring`, market/outfitting/shipyard child rows, etc.) so
 /// that foreign-key relationships are preserved in-memory before insertion.
 pub fn project_galaxy_dump(dump: &GalaxyDump) -> Result<EliteRows, ProjectionError> {
-    let mut projector = Projector::default();
+    let mut projector = Projector::new();
     for system in dump {
         projector.project_system(system)?;
     }
-    Ok(projector.rows)
+    Ok(projector.into_rows())
 }
 
-/// Internal stateful projector that keeps synthetic key counters.
+/// Projects one `StarSystem` into flat row sets matching the `elite` schema.
+///
+/// This helper is intended for streaming ingestion pipelines where each parsed system
+/// should be projected and inserted independently without materializing the full dump.
+pub fn project_star_system(system: &StarSystem) -> Result<EliteRows, ProjectionError> {
+    let mut projector = Projector::new();
+    projector.project_system(system)?;
+    Ok(projector.into_rows())
+}
+
+/// Stateful projector that keeps synthetic key counters.
 #[derive(Debug, Default)]
-struct Projector {
+pub struct Projector {
     rows: EliteRows,
     next_station_id: i64,
     next_belt_ring_id: i64,
@@ -135,8 +145,27 @@ struct Projector {
 }
 
 impl Projector {
+    /// Creates a new projector with empty row buffers and zeroed synthetic counters.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Returns all currently accumulated projected rows and clears internal buffers.
+    ///
+    /// Synthetic key counters are intentionally preserved so callers can repeatedly
+    /// `project_system` + `take_rows` while keeping generated IDs globally unique
+    /// within the projector lifetime.
+    pub fn take_rows(&mut self) -> EliteRows {
+        std::mem::take(&mut self.rows)
+    }
+
+    /// Consumes the projector and returns all accumulated projected rows.
+    pub fn into_rows(self) -> EliteRows {
+        self.rows
+    }
+
     /// Projects one system and all nested objects into row vectors.
-    fn project_system(&mut self, system: &StarSystem) -> Result<(), ProjectionError> {
+    pub fn project_system(&mut self, system: &StarSystem) -> Result<(), ProjectionError> {
         self.rows.systems.push(SystemRow {
             id64: system.id64,
             name: system.name.clone(),
@@ -663,6 +692,72 @@ fn to_i16(field: &'static str, value: usize) -> Result<i16, ProjectionError> {
     match i16::try_from(value) {
         Ok(converted) => Ok(converted),
         Err(_) => bail!(ProjectionError::SmallIntOverflow { field, value }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Projector, project_star_system};
+    use crate::model::system::StarSystem;
+
+    /// Builds a minimal `StarSystem` fixture with one synthetic power association.
+    fn build_minimal_system_with_null_power(id64: u64, name: &str) -> StarSystem {
+        let json = format!(
+            concat!(
+                "{{",
+                "\"id64\":{id64},",
+                "\"name\":\"{name}\",",
+                "\"coords\":{{\"x\":0.0,\"y\":0.0,\"z\":0.0}},",
+                "\"date\":\"2026-01-01 00:00:00+00\",",
+                "\"bodies\":[],",
+                "\"powers\":[null]",
+                "}}"
+            ),
+            id64 = id64,
+            name = name
+        );
+
+        serde_json::from_str::<StarSystem>(&json)
+            .expect("minimal star system fixture should deserialize")
+    }
+
+    /// Verifies one-shot projection works for a single streamed `StarSystem` value.
+    #[test]
+    fn projects_single_system_via_helper() {
+        let system = build_minimal_system_with_null_power(100, "Sol");
+
+        let rows = project_star_system(&system).expect("single-system projection should succeed");
+
+        assert_eq!(rows.systems.len(), 1, "one system row is expected");
+        assert_eq!(rows.systems[0].id64, 100, "projected system id should match input");
+        assert_eq!(rows.system_powers.len(), 1, "one power row is expected");
+    }
+
+    /// Verifies drained batches preserve synthetic key continuity in streaming mode.
+    #[test]
+    fn take_rows_preserves_generated_id_counters() {
+        let first = build_minimal_system_with_null_power(1, "First");
+        let second = build_minimal_system_with_null_power(2, "Second");
+
+        let mut projector = Projector::new();
+
+        projector
+            .project_system(&first)
+            .expect("first system projection should succeed");
+        let first_rows = projector.take_rows();
+        assert_eq!(
+            first_rows.system_powers[0].id, 1,
+            "first generated power row id should start at 1"
+        );
+
+        projector
+            .project_system(&second)
+            .expect("second system projection should succeed");
+        let second_rows = projector.take_rows();
+        assert_eq!(
+            second_rows.system_powers[0].id, 2,
+            "counter should continue after draining previous rows"
+        );
     }
 }
 

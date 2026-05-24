@@ -5,7 +5,12 @@ edition = "2024"
 
 [dependencies]
 exn = "0.3.1"
+
+# JSON parsing
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
 rust_decimal = { version = "1.42.0", features = ["serde"] }
 flate2 = "1.1.9"
+
+# Database interactions
+postgres = "0.19.13"
