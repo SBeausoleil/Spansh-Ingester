@@ -1,23 +1,12 @@
-# spansh_ingester (Rust)
+# Spansh Ingester
+Rust program to ingest Elite: Dangerous galaxy data from Spansh and insert it into a PostgreSQL database.
 
-Rust data model definitions for the Spansh Elite: Dangerous galaxy JSON dump.
+## Structure
+- `src/`: Source code for the ingester.
+- `src/dao/`: Data access objects for interacting with the database.
+- `src/model/`: Logical model of Spansh's data and deserialization logic.
+- `utilities/`: Python utility scripts to aid in debugging and exploring dumps.
 
-## Included model modules
-
-- `src/model/system.rs`: top-level `GalaxySystem` and related system-only types
-- `src/model/body.rs`: body, ring, belt, and signal structures
-- `src/model/station.rs`: station, market, shipyard, and outfitting structures
-- `src/model/faction.rs`: faction and faction-state structures
-- `src/model/enums.rs`: shared constrained enum values from schema/DB definitions
-
-## Scope
-
-This project currently includes data structures only.
-No parsing, database writes, or transformation logic is implemented.
-
-## Quick check
-
-```bash
-cargo check
-```
-
+## Important files
+- `galaxy.schema.json`: JSON schema for the galaxy data dumps.
+- `postgresql_schema.sql`: SQL schema for the PostgreSQL database.

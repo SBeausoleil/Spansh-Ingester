@@ -7,6 +7,7 @@ use flate2::read::GzDecoder;
 use crate::model::system::StarSystem;
 
 use exn::{ErrorExt, Result, ResultExt};
+use formatjson::format_json;
 
 /// Errors that can occur while opening or streaming the galaxy dump.
 #[derive(Debug)]
@@ -278,7 +279,7 @@ impl GalaxyDumpStreamReader {
             let unexpected = String::from_utf8_lossy(&[first]).to_string();
             return Err(
                 GalaxyReadError::DeserializeSystemFailed {
-                    raw_json: Some(unexpected),
+                    raw_json: Some(format_json(&unexpected).unwrap_or(unexpected)),
                 }
                 .raise(),
             );
@@ -293,8 +294,10 @@ impl GalaxyDumpStreamReader {
 
         while depth > 0 {
             let byte = self.read_byte()?.ok_or_else(|| {
+                let str = String::from_utf8_lossy(&bytes).to_string();
+
                 GalaxyReadError::DeserializeSystemFailed {
-                    raw_json: Some(String::from_utf8_lossy(&bytes).to_string()),
+                    raw_json: Some(format_json(&str).unwrap_or(str)),
                 }
             })?;
             bytes.push(byte);
@@ -328,7 +331,7 @@ impl GalaxyDumpStreamReader {
 /// Converts one raw JSON object into `StarSystem` and reports the full payload on failure.
 fn deserialize_system_json(raw_json: String) -> Result<StarSystem, GalaxyReadError> {
     serde_json::from_str::<StarSystem>(&raw_json).or_raise(|| GalaxyReadError::DeserializeSystemFailed {
-        raw_json: Some(raw_json),
+        raw_json: Some(format_json(&raw_json).unwrap_or(raw_json)),
     })
 }
 

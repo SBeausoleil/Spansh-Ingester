@@ -1,13 +1,13 @@
 -- PostgreSQL schema for Spansh Galaxy dump (galaxy.schema.json)
 -- Time columns use timestamp without time zone by requirement.
 
-DROP SCHEMA IF EXISTS elite CASCADE;
+DROP SCHEMA if EXISTS elite CASCADE;
 CREATE SCHEMA elite;
 
-create domain elite.u64 as numeric(20, 0)
-  check (value >= 0);
+CREATE DOMAIN elite.u64 AS NUMERIC(20, 0)
+    CHECK (value >= 0);
 
-create type elite.allegiance as enum (
+CREATE TYPE elite.allegiance AS enum (
   'Alliance',
   'Empire',
   'Federation',
@@ -17,7 +17,7 @@ create type elite.allegiance as enum (
   'Thargoid'
 );
 
-create type elite.government as enum (
+CREATE TYPE elite.government AS enum (
   'Anarchy',
   'Communism',
   'Confederacy',
@@ -36,7 +36,7 @@ create type elite.government as enum (
   'Theocracy'
 );
 
-create type elite.economy as enum (
+CREATE TYPE elite.economy AS enum (
   'Agriculture',
   'Colony',
   'Extraction',
@@ -54,20 +54,20 @@ create type elite.economy as enum (
   'Tourism'
 );
 
-create type elite.security as enum (
+CREATE TYPE elite.security AS enum (
   'Anarchy',
   'High',
   'Low',
   'Medium'
 );
 
-create type elite.body_type as enum (
+CREATE TYPE elite.body_type AS enum (
   'Planet',
   'Star',
   'Barycentre'
 );
 
-create type elite.body_sub_type as enum (
+CREATE TYPE elite.body_sub_type AS enum (
   'Ammonia world',
   'Class I gas giant',
   'Class II gas giant',
@@ -131,7 +131,7 @@ create type elite.body_sub_type as enum (
   'Y (Brown dwarf) Star'
 );
 
-create type elite.spectral_class as enum (
+CREATE TYPE elite.spectral_class AS enum (
   'A',
   'A0',
   'A1',
@@ -317,14 +317,14 @@ create type elite.spectral_class as enum (
   'Y9'
 );
 
-create type elite.luminosity as enum (
+CREATE TYPE elite.luminosity AS enum (
   'I', 'II', 'III', 'IIIa', 'IIIab', 'IIIb',
   'IIa', 'IIab', 'IIb', 'IV', 'IVa', 'IVab', 'IVb',
   'Ia', 'Ia0', 'Iab', 'Ib', 'O', 'V', 'VI', 'VII',
   'Va', 'Vab', 'Vb', 'Vz'
 );
 
-create type elite.volcanism_type as enum (
+CREATE TYPE elite.volcanism_type AS enum (
   'Carbon Dioxide Geysers',
   'Major Carbon Dioxide Geysers',
   'Major Metallic Magma',
@@ -349,7 +349,7 @@ create type elite.volcanism_type as enum (
   'Water Magma'
 );
 
-create type elite.atmosphere_type as enum (
+CREATE TYPE elite.atmosphere_type AS enum (
   'Ammonia',
   'Ammonia and Oxygen',
   'Ammonia-rich',
@@ -430,14 +430,14 @@ create type elite.atmosphere_type as enum (
   'Water-rich'
 );
 
-create type elite.terraforming_state as enum (
+CREATE TYPE elite.terraforming_state AS enum (
   'Not terraformable',
   'Terraformable',
   'Terraformed',
   'Terraforming'
 );
 
-create type elite.reserve_level as enum (
+CREATE TYPE elite.reserve_level AS enum (
   'Common',
   'Depleted',
   'Low',
@@ -445,19 +445,19 @@ create type elite.reserve_level as enum (
   'Pristine'
 );
 
-create type elite.ring_type as enum (
+CREATE TYPE elite.ring_type AS enum (
   'Icy',
   'Metal Rich',
   'Metallic',
   'Rocky'
 );
 
-create type elite.belt_ring_kind as enum (
+CREATE TYPE elite.belt_ring_kind AS enum (
   'Belt',
   'Ring'
 );
 
-create type elite.faction_state as enum (
+CREATE TYPE elite.faction_state AS enum (
   'Blight',
   'Boom',
   'Bust',
@@ -481,13 +481,13 @@ create type elite.faction_state as enum (
   'War'
 );
 
-create type elite.faction_state_bucket as enum (
+CREATE TYPE elite.faction_state_bucket AS enum (
   'Active',
   'Pending',
   'Recovering'
 );
 
-create type elite.power_name as enum (
+CREATE TYPE elite.power_name AS enum (
   'Aisling Duval',
   'A. Lavigny-Duval',
   'Archon Delaine',
@@ -502,14 +502,14 @@ create type elite.power_name as enum (
   'Zemina Torval'
 );
 
-create type elite.power_state as enum (
+CREATE TYPE elite.power_state AS enum (
   'Exploited',
   'Fortified',
   'Stronghold',
   'Unoccupied'
 );
 
-create type elite.thargoid_state as enum (
+CREATE TYPE elite.thargoid_state AS enum (
   'None',
   'Thargoid Controlled',
   'Thargoid Harvest',
@@ -518,7 +518,7 @@ create type elite.thargoid_state as enum (
   'Thargoid Stronghold'
 );
 
-create type elite.station_type as enum (
+CREATE TYPE elite.station_type AS enum (
   'Asteroid base',
   'Coriolis Starport',
   'Dockable Planet Station',
@@ -536,14 +536,14 @@ create type elite.station_type as enum (
   'Surface Settlement'
 );
 
-create type elite.station_state as enum (
+CREATE TYPE elite.station_state AS enum (
   'Construction',
   'Damaged',
   'UnderAttack',
   'UnderRepairs'
 );
 
-create type elite.station_service as enum (
+CREATE TYPE elite.station_service AS enum (
   'Flight Controller',
   'Station Operations',
   'Dock',
@@ -588,14 +588,14 @@ create type elite.station_service as enum (
   'Fleet Carrier Vendor'
 );
 
-create type elite.body_parent_type as enum (
+CREATE TYPE elite.body_parent_type AS enum (
   'Null',
   'Star',
   'Planet',
   'Barycentre'
 );
 
-create type elite.commodity_category as enum (
+CREATE TYPE elite.commodity_category AS enum (
   'Chemicals',
   'Consumer Items',
   'Foods',
@@ -613,7 +613,7 @@ create type elite.commodity_category as enum (
   'Weapons'
 );
 
-create type elite.codex_genus as enum (
+CREATE TYPE elite.codex_genus AS enum (
   '$Codex_Ent_Aleoids_Genus_Name;',
   '$Codex_Ent_Bacterial_Genus_Name;',
   '$Codex_Ent_Brancae_Name;',
@@ -637,328 +637,350 @@ create type elite.codex_genus as enum (
   '$Codex_Ent_Vents_Name;'
 );
 
-create table elite.system (
-  id64 elite.u64 primary key,
-  name text not null,
-  coord_x double precision not null,
-  coord_y double precision not null,
-  coord_z double precision not null,
-  allegiance elite.allegiance,
-  government elite.government,
-  primary_economy elite.economy,
-  secondary_economy elite.economy,
-  security elite.security,
-  population bigint check (population is null or population >= 0),
-  body_count integer check (body_count is null or body_count >= 0),
-  updated_at timestamp without time zone not null,
-  controlling_power elite.power_name,
-  power_state elite.power_state,
-  power_state_control_progress numeric,
-  power_state_reinforcement numeric check (power_state_reinforcement is null or power_state_reinforcement >= 0),
-  power_state_undermining numeric check (power_state_undermining is null or power_state_undermining >= 0),
-  timestamps jsonb,
-  check (timestamps is null or jsonb_typeof(timestamps) = 'object')
+CREATE TABLE elite.system
+(
+    id64                         elite.u64 PRIMARY KEY,
+    name                         text             NOT NULL,
+    coord_x                      DOUBLE PRECISION NOT NULL,
+    coord_y                      DOUBLE PRECISION NOT NULL,
+    coord_z                      DOUBLE PRECISION NOT NULL,
+    allegiance                   elite.allegiance,
+    government                   elite.government,
+    primary_economy              elite.economy,
+    secondary_economy            elite.economy,
+    security                     elite.security,
+    population                   bigint CHECK (population IS NULL OR population >= 0),
+    body_count                   INTEGER CHECK (body_count IS NULL OR body_count >= 0),
+    updated_at                   TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    controlling_power            elite.power_name,
+    power_state                  elite.power_state,
+    power_state_control_progress NUMERIC,
+    power_state_reinforcement    NUMERIC CHECK (power_state_reinforcement IS NULL OR power_state_reinforcement >= 0),
+    power_state_undermining      NUMERIC CHECK (power_state_undermining IS NULL OR power_state_undermining >= 0),
+    timestamps                   jsonb,
+    CHECK (timestamps IS NULL OR jsonb_typeof(timestamps) = 'object')
 );
 
-create table elite.body (
-  system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  body_id elite.u64 not null,
-  id64 elite.u64 not null,
-  name text not null,
-  update_time timestamp without time zone not null,
-  type elite.body_type,
-  sub_type elite.body_sub_type,
-  orbital_period numeric,
-  semi_major_axis numeric,
-  orbital_eccentricity numeric check (orbital_eccentricity is null or (orbital_eccentricity >= 0 and orbital_eccentricity <= 1)),
-  orbital_inclination numeric,
-  arg_of_periapsis numeric check (arg_of_periapsis is null or (arg_of_periapsis >= 0 and arg_of_periapsis <= 360)),
-  mean_anomaly numeric check (mean_anomaly is null or (mean_anomaly >= 0 and mean_anomaly <= 360)),
-  ascending_node numeric check (ascending_node is null or (ascending_node >= -180 and ascending_node <= 180)),
-  distance_to_arrival numeric check (distance_to_arrival is null or distance_to_arrival >= 0),
-  main_star boolean,
-  age integer check (age is null or age >= 0),
-  spectral_class elite.spectral_class,
-  luminosity elite.luminosity,
-  absolute_magnitude numeric,
-  solar_masses numeric check (solar_masses is null or solar_masses >= 0),
-  solar_radius numeric check (solar_radius is null or solar_radius >= 0),
-  surface_temperature numeric check (surface_temperature is null or surface_temperature >= 0),
-  rotational_period numeric,
-  rotational_period_tidally_locked boolean,
-  axial_tilt numeric,
-  is_landable boolean,
-  gravity numeric check (gravity is null or gravity >= 0),
-  earth_masses numeric check (earth_masses is null or earth_masses >= 0),
-  radius numeric check (radius is null or radius >= 0),
-  surface_pressure numeric check (surface_pressure is null or surface_pressure >= 0),
-  volcanism_type elite.volcanism_type,
-  atmosphere_type elite.atmosphere_type,
-  atmosphere_composition jsonb,
-  solid_composition jsonb,
-  terraforming_state elite.terraforming_state,
-  materials jsonb,
-  reserve_level elite.reserve_level,
-  primary key (system_id64, body_id),
-  unique (system_id64, id64),
-  check (atmosphere_composition is null or jsonb_typeof(atmosphere_composition) = 'object'),
-  check (solid_composition is null or jsonb_typeof(solid_composition) = 'object'),
-  check (materials is null or jsonb_typeof(materials) = 'object')
+CREATE TABLE elite.body
+(
+    system_id64                      elite.u64 NOT NULL REFERENCES elite.system (id64) ON DELETE CASCADE,
+    body_id                          elite.u64 NOT NULL,
+    id64                             elite.u64 NOT NULL,
+    name                             text      NOT NULL,
+    update_time                      TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    type                             elite.body_type,
+    sub_type                         elite.body_sub_type,
+    orbital_period                   NUMERIC,
+    semi_major_axis                  NUMERIC,
+    orbital_eccentricity             NUMERIC CHECK (orbital_eccentricity IS NULL OR
+                                                    (orbital_eccentricity >= 0 AND orbital_eccentricity <= 1)),
+    orbital_inclination              NUMERIC,
+    arg_of_periapsis                 NUMERIC CHECK (arg_of_periapsis IS NULL OR
+                                                    (arg_of_periapsis >= 0 AND arg_of_periapsis <= 360)),
+    mean_anomaly                     NUMERIC CHECK (mean_anomaly IS NULL OR (mean_anomaly >= 0 AND mean_anomaly <= 360)),
+    ascending_node                   NUMERIC CHECK (ascending_node IS NULL OR
+                                                    (ascending_node >= -180 AND ascending_node <= 180)),
+    distance_to_arrival              NUMERIC CHECK (distance_to_arrival IS NULL OR distance_to_arrival >= 0),
+    main_star                        boolean,
+    age                              INTEGER CHECK (age IS NULL OR age >= 0),
+    spectral_class                   elite.spectral_class,
+    luminosity                       elite.luminosity,
+    absolute_magnitude               NUMERIC,
+    solar_masses                     NUMERIC CHECK (solar_masses IS NULL OR solar_masses >= 0),
+    solar_radius                     NUMERIC CHECK (solar_radius IS NULL OR solar_radius >= 0),
+    surface_temperature              NUMERIC CHECK (surface_temperature IS NULL OR surface_temperature >= 0),
+    rotational_period                NUMERIC,
+    rotational_period_tidally_locked boolean,
+    axial_tilt                       NUMERIC,
+    is_landable                      boolean,
+    gravity                          NUMERIC CHECK (gravity IS NULL OR gravity >= 0),
+    earth_masses                     NUMERIC CHECK (earth_masses IS NULL OR earth_masses >= 0),
+    radius                           NUMERIC CHECK (radius IS NULL OR radius >= 0),
+    surface_pressure                 NUMERIC CHECK (surface_pressure IS NULL OR surface_pressure >= 0),
+    volcanism_type                   elite.volcanism_type,
+    atmosphere_type                  elite.atmosphere_type,
+    atmosphere_composition           jsonb,
+    solid_composition                jsonb,
+    terraforming_state               elite.terraforming_state,
+    materials                        jsonb,
+    reserve_level                    elite.reserve_level,
+    PRIMARY KEY (system_id64, body_id),
+    UNIQUE (system_id64, id64),
+    CHECK (atmosphere_composition IS NULL OR jsonb_typeof(atmosphere_composition) = 'object'),
+    CHECK (solid_composition IS NULL OR jsonb_typeof(solid_composition) = 'object'),
+    CHECK (materials IS NULL OR jsonb_typeof(materials) = 'object')
 );
 
-create table elite.body_timestamp (
-  system_id64 elite.u64 not null,
-  body_id elite.u64 not null,
-  field_name text not null,
-  updated_at timestamp without time zone not null,
-  primary key (system_id64, body_id, field_name),
-  foreign key (system_id64, body_id)
-    references elite.body(system_id64, body_id)
-    on delete cascade
+CREATE TABLE elite.body_timestamp
+(
+    system_id64 elite.u64 NOT NULL,
+    body_id     elite.u64 NOT NULL,
+    field_name  text      NOT NULL,
+    updated_at  TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    PRIMARY KEY (system_id64, body_id, field_name),
+    FOREIGN KEY (system_id64, body_id)
+        REFERENCES elite.body (system_id64, body_id)
+        ON DELETE CASCADE
 );
 
-create table elite.body_parent (
-  system_id64 elite.u64 not null,
-  body_id elite.u64 not null,
-  parent_order smallint not null,
-  parent_type elite.body_parent_type not null,
-  parent_body_id elite.u64 not null,
-  primary key (system_id64, body_id, parent_order),
-  foreign key (system_id64, body_id)
-    references elite.body(system_id64, body_id)
-    on delete cascade
+CREATE TABLE elite.body_parent
+(
+    system_id64    elite.u64              NOT NULL,
+    body_id        elite.u64              NOT NULL,
+    parent_order   SMALLINT               NOT NULL,
+    parent_type    elite.body_parent_type NOT NULL,
+    parent_body_id elite.u64              NOT NULL,
+    PRIMARY KEY (system_id64, body_id, parent_order),
+    FOREIGN KEY (system_id64, body_id)
+        REFERENCES elite.body (system_id64, body_id)
+        ON DELETE CASCADE
 );
 
-create table elite.body_signal (
-  system_id64 elite.u64 not null,
-  body_id elite.u64 not null,
-  signal_counts jsonb,
-  update_time timestamp without time zone,
-  genuses elite.codex_genus[],
-  primary key (system_id64, body_id),
-  foreign key (system_id64, body_id)
-    references elite.body(system_id64, body_id)
-    on delete cascade,
-  check (signal_counts is null or jsonb_typeof(signal_counts) = 'object'),
-  check (signal_counts is not null or update_time is not null or genuses is not null)
+CREATE TABLE elite.body_signal
+(
+    system_id64   elite.u64 NOT NULL,
+    body_id       elite.u64 NOT NULL,
+    signal_counts jsonb,
+    update_time   TIMESTAMP WITHOUT TIME ZONE,
+    genuses       elite.codex_genus[],
+    PRIMARY KEY (system_id64, body_id),
+    FOREIGN KEY (system_id64, body_id)
+        REFERENCES elite.body (system_id64, body_id)
+        ON DELETE CASCADE,
+    CHECK (signal_counts IS NULL OR jsonb_typeof(signal_counts) = 'object'),
+    CHECK (signal_counts IS NOT NULL OR update_time IS NOT NULL OR genuses IS NOT NULL)
 );
 
-create table elite.body_belt_ring (
-  id bigserial primary key,
-  system_id64 elite.u64 not null,
-  body_id elite.u64 not null,
-  kind elite.belt_ring_kind not null,
-  name text not null,
-  type elite.ring_type not null,
-  mass numeric not null check (mass >= 0),
-  inner_radius numeric not null check (inner_radius >= 0),
-  outer_radius numeric not null check (outer_radius >= 0),
-  id64 elite.u64,
-  unique (system_id64, body_id, kind, name),
-  foreign key (system_id64, body_id)
-    references elite.body(system_id64, body_id)
-    on delete cascade
+CREATE TABLE elite.body_belt_ring
+(
+    id           bigserial PRIMARY KEY,
+    system_id64  elite.u64            NOT NULL,
+    body_id      elite.u64            NOT NULL,
+    kind         elite.belt_ring_kind NOT NULL,
+    name         text                 NOT NULL,
+    type         elite.ring_type      NOT NULL,
+    mass         NUMERIC              NOT NULL CHECK (mass >= 0),
+    inner_radius NUMERIC              NOT NULL CHECK (inner_radius >= 0),
+    outer_radius NUMERIC              NOT NULL CHECK (outer_radius >= 0),
+    id64         elite.u64,
+    UNIQUE (system_id64, body_id, kind, name),
+    FOREIGN KEY (system_id64, body_id)
+        REFERENCES elite.body (system_id64, body_id)
+        ON DELETE CASCADE
 );
 
-create table elite.body_belt_ring_signal (
-  belt_ring_id bigint primary key
-    references elite.body_belt_ring(id)
-    on delete cascade,
-  signal_counts jsonb not null,
-  update_time timestamp without time zone not null,
-  check (jsonb_typeof(signal_counts) = 'object')
+CREATE TABLE elite.body_belt_ring_signal
+(
+    belt_ring_id  bigint PRIMARY KEY
+        REFERENCES elite.body_belt_ring (id)
+            ON DELETE CASCADE,
+    signal_counts jsonb NOT NULL,
+    update_time   TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    CHECK (jsonb_typeof(signal_counts) = 'object')
 );
 
-create table elite.station (
-  id bigserial primary key,
-  system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  body_id elite.u64,
-  name text not null,
-  market_id bigint not null check (market_id >= 0),
-  update_time timestamp without time zone not null,
-  real_name text,
-  carrier_name text,
-  controlling_faction text,
-  controlling_faction_state elite.faction_state,
-  distance_to_arrival numeric check (distance_to_arrival is null or distance_to_arrival >= 0),
-  primary_economy elite.economy,
-  secondary_economy elite.economy,
-  economies jsonb,
-  allegiance elite.allegiance,
-  government elite.government,
-  services elite.station_service[],
-  type elite.station_type,
-  state elite.station_state,
-  latitude numeric,
-  longitude numeric,
-  landing_pad_large integer check (landing_pad_large is null or landing_pad_large >= 0),
-  landing_pad_medium integer check (landing_pad_medium is null or landing_pad_medium >= 0),
-  landing_pad_small integer check (landing_pad_small is null or landing_pad_small >= 0),
-  carrier_docking_access text,
-  unique (system_id64, body_id, market_id),
-  foreign key (system_id64, body_id)
-    references elite.body(system_id64, body_id)
-    on delete cascade,
-  check (economies is null or jsonb_typeof(economies) = 'object')
+CREATE TABLE elite.station
+(
+    id                        bigserial PRIMARY KEY,
+    system_id64               elite.u64 NOT NULL REFERENCES elite.system (id64) ON DELETE CASCADE,
+    body_id                   elite.u64,
+    name                      text      NOT NULL,
+    market_id                 bigint    NOT NULL CHECK (market_id >= 0),
+    update_time               TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    real_name                 text,
+    carrier_name              text,
+    controlling_faction       text,
+    controlling_faction_state elite.faction_state,
+    distance_to_arrival       NUMERIC CHECK (distance_to_arrival IS NULL OR distance_to_arrival >= 0),
+    primary_economy           elite.economy,
+    secondary_economy         elite.economy,
+    economies                 jsonb,
+    allegiance                elite.allegiance,
+    government                elite.government,
+    services                  elite.station_service[],
+    type                      elite.station_type,
+    state                     elite.station_state,
+    latitude                  NUMERIC,
+    longitude                 NUMERIC,
+    landing_pad_large         INTEGER CHECK (landing_pad_large IS NULL OR landing_pad_large >= 0),
+    landing_pad_medium        INTEGER CHECK (landing_pad_medium IS NULL OR landing_pad_medium >= 0),
+    landing_pad_small         INTEGER CHECK (landing_pad_small IS NULL OR landing_pad_small >= 0),
+    carrier_docking_access    text,
+    UNIQUE (system_id64, body_id, market_id),
+    FOREIGN KEY (system_id64, body_id)
+        REFERENCES elite.body (system_id64, body_id)
+        ON DELETE CASCADE,
+    CHECK (economies IS NULL OR jsonb_typeof(economies) = 'object')
 );
 
-create table elite.station_market (
-  station_id bigint primary key
-    references elite.station(id)
-    on delete cascade,
-  prohibited_commodities text[] not null,
-  update_time timestamp without time zone not null
+CREATE TABLE elite.station_market
+(
+    station_id             bigint PRIMARY KEY
+        REFERENCES elite.station (id)
+            ON DELETE CASCADE,
+    prohibited_commodities text[] NOT NULL,
+    update_time            TIMESTAMP WITHOUT TIME ZONE NOT NULL
 );
 
-create table elite.station_market_commodity (
-  id bigserial primary key,
-  station_id bigint not null
-    references elite.station_market(station_id)
-    on delete cascade,
-  name text not null,
-  symbol text not null,
-  category elite.commodity_category not null,
-  commodity_id integer not null,
-  demand integer not null check (demand >= 0),
-  supply integer not null check (supply >= 0),
-  buy_price integer not null check (buy_price >= 0),
-  sell_price integer not null check (sell_price >= 0),
-  unique (station_id, commodity_id)
+CREATE TABLE elite.station_market_commodity
+(
+    id           bigserial PRIMARY KEY,
+    station_id   bigint                   NOT NULL
+        REFERENCES elite.station_market (station_id)
+            ON DELETE CASCADE,
+    name         text                     NOT NULL,
+    symbol       text                     NOT NULL,
+    category     elite.commodity_category NOT NULL,
+    commodity_id INTEGER                  NOT NULL,
+    demand       INTEGER                  NOT NULL CHECK (demand >= 0),
+    supply       INTEGER                  NOT NULL CHECK (supply >= 0),
+    buy_price    INTEGER                  NOT NULL CHECK (buy_price >= 0),
+    sell_price   INTEGER                  NOT NULL CHECK (sell_price >= 0),
+    UNIQUE (station_id, commodity_id)
 );
 
-create table elite.station_shipyard (
-  station_id bigint primary key
-    references elite.station(id)
-    on delete cascade,
-  update_time timestamp without time zone not null
+CREATE TABLE elite.station_shipyard
+(
+    station_id  bigint PRIMARY KEY
+        REFERENCES elite.station (id)
+            ON DELETE CASCADE,
+    update_time TIMESTAMP WITHOUT TIME ZONE NOT NULL
 );
 
-create table elite.station_shipyard_ship (
-  id bigserial primary key,
-  station_id bigint not null
-    references elite.station_shipyard(station_id)
-    on delete cascade,
-  name text not null,
-  symbol text not null,
-  ship_id numeric not null,
-  unique (station_id, ship_id)
+CREATE TABLE elite.station_shipyard_ship
+(
+    id         bigserial PRIMARY KEY,
+    station_id bigint  NOT NULL
+        REFERENCES elite.station_shipyard (station_id)
+            ON DELETE CASCADE,
+    name       text    NOT NULL,
+    symbol     text    NOT NULL,
+    ship_id    NUMERIC NOT NULL,
+    UNIQUE (station_id, ship_id)
 );
 
-create table elite.station_outfitting (
-  station_id bigint primary key
-    references elite.station(id)
-    on delete cascade,
-  update_time timestamp without time zone not null
+CREATE TABLE elite.station_outfitting
+(
+    station_id  bigint PRIMARY KEY
+        REFERENCES elite.station (id)
+            ON DELETE CASCADE,
+    update_time TIMESTAMP WITHOUT TIME ZONE NOT NULL
 );
 
-create table elite.station_outfitting_module (
-  id bigserial primary key,
-  station_id bigint not null
-    references elite.station_outfitting(station_id)
-    on delete cascade,
-  name text not null,
-  symbol text not null,
-  module_id numeric not null,
-  class integer not null,
-  rating text not null,
-  category text not null,
-  ship text,
-  unique (station_id, module_id)
+CREATE TABLE elite.station_outfitting_module
+(
+    id         bigserial PRIMARY KEY,
+    station_id bigint  NOT NULL
+        REFERENCES elite.station_outfitting (station_id)
+            ON DELETE CASCADE,
+    name       text    NOT NULL,
+    symbol     text    NOT NULL,
+    module_id  NUMERIC NOT NULL,
+    class      INTEGER NOT NULL,
+    rating     text    NOT NULL,
+    category   text    NOT NULL,
+    ship       text,
+    UNIQUE (station_id, module_id)
 );
 
-create table elite.faction (
-  system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  name text not null,
-  state elite.faction_state,
-  allegiance elite.allegiance,
-  government elite.government,
-  influence numeric check (influence is null or (influence >= 0 and influence <= 1)),
-  primary key (system_id64, name)
+CREATE TABLE elite.faction
+(
+    system_id64 elite.u64 NOT NULL REFERENCES elite.system (id64) ON DELETE CASCADE,
+    name        text      NOT NULL,
+    state       elite.faction_state,
+    allegiance  elite.allegiance,
+    government  elite.government,
+    influence   NUMERIC CHECK (influence IS NULL OR (influence >= 0 AND influence <= 1)),
+    PRIMARY KEY (system_id64, name)
 );
 
-create table elite.local_faction_state (
-  system_id64 elite.u64 not null,
-  faction_name text not null,
-  bucket elite.faction_state_bucket not null,
-  state elite.faction_state not null,
-  trend numeric,
-  primary key (system_id64, faction_name, bucket, state),
-  foreign key (system_id64, faction_name)
-    references elite.faction(system_id64, name)
-    on delete cascade
+CREATE TABLE elite.local_faction_state
+(
+    system_id64  elite.u64                  NOT NULL,
+    faction_name text                       NOT NULL,
+    bucket       elite.faction_state_bucket NOT NULL,
+    state        elite.faction_state        NOT NULL,
+    trend        NUMERIC,
+    PRIMARY KEY (system_id64, faction_name, bucket, state),
+    FOREIGN KEY (system_id64, faction_name)
+        REFERENCES elite.faction (system_id64, name)
+        ON DELETE CASCADE
 );
 
-create table elite.system_controlling_faction (
-  system_id64 elite.u64 primary key
-    references elite.system(id64)
-    on delete cascade,
-  faction_name text not null,
-  state elite.faction_state,
-  allegiance elite.allegiance,
-  government elite.government,
-  influence numeric check (influence is null or (influence >= 0 and influence <= 1)),
-  foreign key (system_id64, faction_name)
-    references elite.faction(system_id64, name)
+CREATE TABLE elite.system_controlling_faction
+(
+    system_id64  elite.u64 PRIMARY KEY
+        REFERENCES elite.system (id64)
+            ON DELETE CASCADE,
+    faction_name text NOT NULL,
+    state        elite.faction_state,
+    allegiance   elite.allegiance,
+    government   elite.government,
+    influence    NUMERIC CHECK (influence IS NULL OR (influence >= 0 AND influence <= 1)),
+    FOREIGN KEY (system_id64, faction_name)
+        REFERENCES elite.faction (system_id64, name)
 );
 
-create table elite.system_controlling_faction_state (
-  system_id64 elite.u64 not null,
-  bucket elite.faction_state_bucket not null,
-  state elite.faction_state not null,
-  trend numeric,
-  primary key (system_id64, bucket, state),
-  foreign key (system_id64)
-    references elite.system_controlling_faction(system_id64)
-    on delete cascade
+CREATE TABLE elite.system_controlling_faction_state
+(
+    system_id64 elite.u64                  NOT NULL,
+    bucket      elite.faction_state_bucket NOT NULL,
+    state       elite.faction_state        NOT NULL,
+    trend       NUMERIC,
+    PRIMARY KEY (system_id64, bucket, state),
+    FOREIGN KEY (system_id64)
+        REFERENCES elite.system_controlling_faction (system_id64)
+        ON DELETE CASCADE
 );
 
-create table elite.system_power (
-  id bigserial primary key,
-  system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  power elite.power_name,
-  unique (system_id64, power)
+CREATE TABLE elite.system_power
+(
+    id          bigserial PRIMARY KEY,
+    system_id64 elite.u64 NOT NULL REFERENCES elite.system (id64) ON DELETE CASCADE,
+    power       elite.power_name,
+    UNIQUE (system_id64, power)
 );
 
-create table elite.power_conflict_progress (
-  id bigserial primary key,
-  system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  power elite.power_name,
-  progress numeric not null check (progress >= 0),
-  foreign key (system_id64, power)
-    references elite.system_power(system_id64, power),
-  unique (system_id64, power)
+CREATE TABLE elite.power_conflict_progress
+(
+    id          bigserial PRIMARY KEY,
+    system_id64 elite.u64 NOT NULL REFERENCES elite.system (id64) ON DELETE CASCADE,
+    power       elite.power_name,
+    progress    NUMERIC   NOT NULL CHECK (progress >= 0),
+    FOREIGN KEY (system_id64, power)
+        REFERENCES elite.system_power (system_id64, power),
+    UNIQUE (system_id64, power)
 );
 
-create table elite.thargoid_war (
-  system_id64 elite.u64 primary key
-    references elite.system(id64)
-    on delete cascade,
-  current_state elite.thargoid_state,
-  success_state elite.thargoid_state,
-  failure_state elite.thargoid_state,
-  progress numeric check (progress is null or (progress >= 0 and progress <= 1)),
-  days_remaining numeric check (days_remaining is null or days_remaining >= 0),
-  ports_remaining numeric check (ports_remaining is null or ports_remaining >= 0),
-  success_reached boolean
+CREATE TABLE elite.thargoid_war
+(
+    system_id64     elite.u64 PRIMARY KEY
+        REFERENCES elite.system (id64)
+            ON DELETE CASCADE,
+    current_state   elite.thargoid_state,
+    success_state   elite.thargoid_state,
+    failure_state   elite.thargoid_state,
+    progress        NUMERIC CHECK (progress IS NULL OR (progress >= 0 AND progress <= 1)),
+    days_remaining  NUMERIC CHECK (days_remaining IS NULL OR days_remaining >= 0),
+    ports_remaining NUMERIC CHECK (ports_remaining IS NULL OR ports_remaining >= 0),
+    success_reached boolean
 );
 
-alter table elite.station
-  add constraint fk_station_controlling_faction
-  foreign key (system_id64, controlling_faction)
-  references elite.faction(system_id64, name);
+ALTER TABLE elite.station
+    ADD CONSTRAINT fk_station_controlling_faction
+        FOREIGN KEY (system_id64, controlling_faction)
+            REFERENCES elite.faction (system_id64, name);
 
-alter table elite.system
-  add constraint fk_system_controlling_power
-  foreign key (id64, controlling_power)
-  references elite.system_power(system_id64, power)
-  deferrable initially deferred;
+ALTER TABLE elite.system
+    ADD CONSTRAINT fk_system_controlling_power
+        FOREIGN KEY (id64, controlling_power)
+            REFERENCES elite.system_power (system_id64, power)
+            DEFERRABLE INITIALLY DEFERRED;
 
-create index idx_body_system_name on elite.body(system_id64, name);
-create index idx_station_system on elite.station(system_id64);
-create index idx_faction_system on elite.faction(system_id64);
-create index idx_system_name on elite.system(name);
-create unique index uq_system_power_single_null on elite.system_power(system_id64)
-  where power is null;
-create unique index uq_power_conflict_progress_single_null on elite.power_conflict_progress(system_id64)
-  where power is null;
+CREATE INDEX idx_body_system_name ON elite.body (system_id64, name);
+CREATE INDEX idx_station_system ON elite.station (system_id64);
+CREATE INDEX idx_faction_system ON elite.faction (system_id64);
+CREATE INDEX idx_system_name ON elite.system (name);
+CREATE UNIQUE INDEX uq_system_power_single_null ON elite.system_power (system_id64) WHERE power IS NULL;
+CREATE UNIQUE INDEX uq_power_conflict_progress_single_null ON elite.power_conflict_progress (system_id64) WHERE power IS NULL;
 

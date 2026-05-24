@@ -1,13 +1,23 @@
 mod filter;
 
-use spansh_ingester::ingester_conf::IngesterConfig;
 use exn::{Result, ResultExt};
+use log::{error, info, log};
+use simple_logger::SimpleLogger;
 use spansh_ingester::dao::system_dao::SystemDao;
+use spansh_ingester::ingester_conf::IngesterConfig;
 use spansh_ingester::parser;
 
 fn main() {
+    // Configure logging
+    SimpleLogger::new()
+        .with_level(log::LevelFilter::Info)
+        .with_local_timestamps()
+        .init()
+        .unwrap();
+
+    // Run
     if let Err(e) = run() {
-        eprintln!("Fatal: {e:?}");
+        error!("Fatal: {e:#?}");
         std::process::exit(1);
     }
 }
@@ -22,7 +32,7 @@ impl std::fmt::Display for IngesterError {
 impl std::error::Error for IngesterError {}
 
 fn run() -> Result<(), IngesterError> {
-    println!("Start");
+    info!("Starting ingestion");
     let config = IngesterConfig::initialize()
         .or_raise(|| IngesterError("Failed to initialize the configuration".to_string()))?;
     let mut reader =
@@ -33,25 +43,36 @@ fn run() -> Result<(), IngesterError> {
             ))
         })?;
 
-    let mut dao = SystemDao::new(&config)
-        .or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
+    let mut dao =
+        SystemDao::new(&config).or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
 
-    let mut counter = 0;
+    let mut read_counter: u64 = 0;
+    let mut write_counter: u64 = 0;
     loop {
-        match reader.next_system() {
-            Ok(Some(mut system)) => {
-                if filter::filter(&system) {
+        match reader
+            .next_system()
+            .or_raise(|| IngesterError(format!("Failed to read next system at index {read_counter}")))?
+        {
+            Some(mut system) => {
+                read_counter += 1;
+                if !filter::accept(&system) {
                     continue;
                 }
                 filter::remove_uninteresting_data(&mut system);
-                dao.insert(&system).or_raise(|| IngesterError("Failed to insert system".to_string()))?;
+                dao.insert(&system)
+                    .or_raise(|| IngesterError("Failed to insert system".to_string()))?;
+                write_counter += 1;
+
+                if write_counter % 100 == 0 {
+                    info!(
+                        "Ingested {} systems, {} written to database",
+                        read_counter, write_counter
+                    );
+                }
             }
-            Ok(None) => {
-                println!("Nothing more to read");
+            None => {
+                info!("Nothing more to read, exiting...");
                 return Ok(());
-            }
-            Err(e) => {
-                println!("Error: {:?}", e);
             }
         }
     }
