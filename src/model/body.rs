@@ -107,7 +107,8 @@ pub struct Body {
     /// Whether this star is the main star in its system.
     pub main_star: Option<bool>,
     /// Age in years.
-    pub age: Option<u64>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_u64_or_zero")]
+    pub age: u64,
     /// Spectral class value constrained by the database domain.
     pub spectral_class: Option<SpectralClass>,
     /// Luminosity class.

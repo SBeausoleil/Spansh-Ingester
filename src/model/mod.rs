@@ -5,6 +5,7 @@
 use std::collections::BTreeMap;
 
 use serde::Deserialize;
+use rust_decimal::Decimal;
 use time::UtcDateTime;
 
 /// Exact numeric type used for values that map to PostgreSQL `numeric` columns.
@@ -95,5 +96,32 @@ where
             .collect::<Result<BTreeMap<_, _>, _>>()
             .map(Some),
     }
+}
+
+/// Serde deserializer for a `u64` count-like field where missing/null means zero.
+pub(crate) fn deserialize_u64_or_zero<'de, D>(d: D) -> Result<u64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let opt = Option::<u64>::deserialize(d)?;
+    Ok(opt.unwrap_or(0))
+}
+
+/// Serde deserializer for a `u32` count-like field where missing/null means zero.
+pub(crate) fn deserialize_u32_or_zero<'de, D>(d: D) -> Result<u32, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let opt = Option::<u32>::deserialize(d)?;
+    Ok(opt.unwrap_or(0))
+}
+
+/// Serde deserializer for a numeric count-like field where missing/null means zero.
+pub(crate) fn deserialize_numeric_or_zero<'de, D>(d: D) -> Result<Numeric, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let opt = Option::<Numeric>::deserialize(d)?;
+    Ok(opt.unwrap_or(Decimal::ZERO))
 }
 

@@ -6,6 +6,7 @@
 use postgres::{Client, NoTls, Config};
 use rust_decimal::Decimal;
 use std::collections::BTreeMap;
+use time::{PrimitiveDateTime, UtcDateTime};
 
 // Import the project's modules through the crate
 use spansh_ingester::dao::system_dao::SystemDao;
@@ -53,9 +54,12 @@ fn cleanup_test_system(system_id: i64) {
     }
 }
 
-/// Creates a minimal valid timestamp string.
-fn test_timestamp() -> String {
-    "2026-05-23 10:00:00".to_string()
+/// Creates a minimal valid UTC timestamp.
+fn test_timestamp() -> UtcDateTime {
+    let fmt = time::macros::format_description!("[year]-[month]-[day] [hour]:[minute]:[second]");
+    let pdt = PrimitiveDateTime::parse("2026-05-23 10:00:00", fmt)
+        .expect("static test timestamp should parse");
+    UtcDateTime::new(pdt.date(), pdt.time())
 }
 
 /// Creates a minimal valid StarSystem with only required fields.
@@ -73,8 +77,8 @@ fn create_minimal_system(id64: u64, name: &str) -> StarSystem {
         primary_economy: Some(Economy::Industrial),
         secondary_economy: Some(Economy::Service),
         security: Some(Security::High),
-        population: Some(5_000_000),
-        body_count: Some(1),
+        population: 5_000_000,
+        body_count: 1,
         date: test_timestamp(),
         bodies: vec![],
         stations: None,
@@ -110,7 +114,7 @@ fn create_minimal_body() -> Body {
         ascending_node: None,
         distance_to_arrival: None,
         main_star: None,
-        age: None,
+        age: 0,
         spectral_class: None,
         luminosity: None,
         absolute_magnitude: None,
@@ -217,7 +221,7 @@ fn test_insert_system_upsert() {
 
     // Update the system name and reinsert
     system.name = "Test System 2 Updated".to_string();
-    system.population = Some(10_000_000);
+    system.population = 10_000_000;
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Second insert (upsert) should succeed: {:?}", result);
@@ -317,8 +321,8 @@ fn test_insert_system_with_thargoid_war() {
         success_state: Some(ThargoidState::ThargoidRecovery),
         failure_state: Some(ThargoidState::ThargoidHarvest),
         progress: Some(Decimal::from_str_exact("0.45").unwrap()),
-        days_remaining: Some(Decimal::from_str_exact("10.5").unwrap()),
-        ports_remaining: Some(Decimal::from_str_exact("3").unwrap()),
+        days_remaining: Decimal::from_str_exact("10.5").unwrap(),
+        ports_remaining: Decimal::from_str_exact("3").unwrap(),
         success_reached: Some(false),
     });
 
@@ -359,7 +363,7 @@ fn test_insert_system_with_body_timestamps() {
     let mut body = create_minimal_body();
     body.timestamps = Some({
         let mut map = BTreeMap::new();
-        map.insert("meanAnomaly".to_string(), "2026-05-23T10:00:00Z".to_string());
+        map.insert("meanAnomaly".to_string(), test_timestamp());
         map
     });
     system.bodies = vec![body];

@@ -36,7 +36,7 @@ fn parses_expected_fields_for_first_sample_system() {
 
     assert_eq!(first_system.id64, 688319);
     assert_eq!(first_system.name, "Cygni X-3");
-    assert_eq!(first_system.body_count, Some(17));
+    assert_eq!(first_system.body_count, 17);
     assert!(
         first_system.bodies.len() >= 17,
         "serialized bodies should contain at least the declared bodyCount"

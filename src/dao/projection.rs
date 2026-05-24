@@ -172,7 +172,7 @@ impl Projector {
             name: system.name.clone(),
             coord_x: system.coords.x,
             coord_y: system.coords.y,
-            coord_z: system.coords.z,
+            coord_z: system.coords.z,  
             allegiance: system.allegiance.clone(),
             government: system.government.clone(),
             primary_economy: system.primary_economy.clone(),
@@ -402,15 +402,12 @@ impl Projector {
 
     /// Projects one body and all child rows related to that body.
     fn project_body(&mut self, system_id64: u64, body: &Body) -> Result<(), ProjectionError> {
-        let age = match body.age {
-            Some(value) => match u32::try_from(value) {
-                Ok(age) => Some(age),
-                Err(_) => bail!(ProjectionError::IntOverflow {
-                    field: "body.age",
-                    value,
-                }),
-            },
-            None => None,
+        let age = match u32::try_from(body.age) {
+            Ok(age) => age,
+            Err(_) => bail!(ProjectionError::IntOverflow {
+                field: "body.age",
+                value: body.age,
+            }),
         };
 
         self.rows.bodies.push(BodyRow {
@@ -580,9 +577,9 @@ impl Projector {
             state: station.state.clone(),
             latitude: station.latitude,
             longitude: station.longitude,
-            landing_pad_large: station.landing_pads.as_ref().map(|pads| pads.large),
-            landing_pad_medium: station.landing_pads.as_ref().map(|pads| pads.medium),
-            landing_pad_small: station.landing_pads.as_ref().map(|pads| pads.small),
+            landing_pad_large: station.landing_pads.as_ref().map(|pads| pads.large).unwrap_or(0),
+            landing_pad_medium: station.landing_pads.as_ref().map(|pads| pads.medium).unwrap_or(0),
+            landing_pad_small: station.landing_pads.as_ref().map(|pads| pads.small).unwrap_or(0),
             carrier_docking_access: station.carrier_docking_access.clone(),
         });
 

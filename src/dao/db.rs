@@ -55,8 +55,8 @@ pub struct SystemRow {
     pub primary_economy: Option<Economy>,
     pub secondary_economy: Option<Economy>,
     pub security: Option<Security>,
-    pub population: Option<u64>,
-    pub body_count: Option<u32>,
+    pub population: u64,
+    pub body_count: u32,
     pub updated_at: PrimitiveDateTime,
     pub controlling_power: Option<PowerName>,
     pub power_state: Option<PowerState>,
@@ -85,7 +85,7 @@ pub struct BodyRow {
     pub ascending_node: Option<Numeric>,
     pub distance_to_arrival: Option<Numeric>,
     pub main_star: Option<bool>,
-    pub age: Option<u32>,
+    pub age: u32,
     pub spectral_class: Option<SpectralClass>,
     pub luminosity: Option<Luminosity>,
     pub absolute_magnitude: Option<Numeric>,
@@ -185,9 +185,9 @@ pub struct StationRow {
     pub state: Option<StationState>,
     pub latitude: Option<Numeric>,
     pub longitude: Option<Numeric>,
-    pub landing_pad_large: Option<u32>,
-    pub landing_pad_medium: Option<u32>,
-    pub landing_pad_small: Option<u32>,
+    pub landing_pad_large: u32,
+    pub landing_pad_medium: u32,
+    pub landing_pad_small: u32,
     pub carrier_docking_access: Option<String>,
 }
 
@@ -318,8 +318,8 @@ pub struct ThargoidWarRow {
     pub success_state: Option<ThargoidState>,
     pub failure_state: Option<ThargoidState>,
     pub progress: Option<Numeric>,
-    pub days_remaining: Option<Numeric>,
-    pub ports_remaining: Option<Numeric>,
+    pub days_remaining: Numeric,
+    pub ports_remaining: Numeric,
     pub success_reached: Option<bool>,
 }
 

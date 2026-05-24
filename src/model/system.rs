@@ -51,9 +51,11 @@ pub struct ThargoidWar {
     /// Current conflict progress [0, 1] when present.
     pub progress: Option<Numeric>,
     /// Days remaining when present.
-    pub days_remaining: Option<Numeric>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_numeric_or_zero")]
+    pub days_remaining: Numeric,
     /// Ports remaining when present.
-    pub ports_remaining: Option<Numeric>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_numeric_or_zero")]
+    pub ports_remaining: Numeric,
     /// Whether success state was reached.
     pub success_reached: Option<bool>,
 }
@@ -79,9 +81,11 @@ pub struct StarSystem {
     /// Security level.
     pub security: Option<Security>,
     /// Population.
-    pub population: Option<u64>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_u64_or_zero")]
+    pub population: u64,
     /// Number of bodies in the system.
-    pub body_count: Option<u32>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_u32_or_zero")]
+    pub body_count: u32,
     /// Last update timestamp for this system.
     #[serde(rename = "date", deserialize_with = "crate::model::deserialize_utc_date_time")]
     pub date: UtcDateTime,

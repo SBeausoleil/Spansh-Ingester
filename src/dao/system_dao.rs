@@ -3,6 +3,7 @@ use crate::ingester_conf::IngesterConfig;
 use crate::model::system::StarSystem;
 use exn::{Result, ResultExt};
 use postgres::{Client, Config, NoTls, Transaction};
+use postgres_types::Json;
 use serde_json::Value as JsonValue;
 
 #[derive(Debug)]
@@ -61,11 +62,7 @@ impl SystemDao {
         })
     }
 
-    /// Projects and inserts one `StarSystem` in a single transaction.
-    ///
-    /// Existing rows for the same system id are removed first (`ON DELETE CASCADE`
-    /// cleans children), then all projected rows are inserted again in a deterministic
-    /// order that satisfies foreign-key dependencies.
+    /// Projects and upserts one `StarSystem` in a single transaction.
     pub fn insert(&mut self, model: &StarSystem) -> Result<(), DaoError> {
         self.projector.project_system(model).or_raise(|| DaoError {
             kind: DaoErrorKind::ProjectionError,
@@ -117,7 +114,8 @@ impl SystemDao {
                 for (k, v) in ts {
                     map.insert(k.clone(), JsonValue::String(v.clone()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                //Json(serde_json::to_string(&JsonValue::Object(map)).unwrap())
+                Json(JsonValue::Object(map))
             });
 
             tx.execute("INSERT INTO elite.system (id64, name, coord_x, coord_y, coord_z, allegiance, government,
@@ -154,8 +152,8 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                     &row.primary_economy,
                     &row.secondary_economy,
                     &row.security,
-                    &row.population.map(|v| v as i64),
-                    &row.body_count.map(|v| v as i32),
+                    &(row.population as i64),
+                    &(row.body_count as i32),
                     &row.updated_at,
                     &row.controlling_power,
                     &row.power_state,
@@ -343,7 +341,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in m {
                     map.insert(k.clone(), JsonValue::String(v.to_string()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             });
 
             let solid_composition = row.solid_composition.as_ref().map(|m| {
@@ -351,7 +349,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in m {
                     map.insert(k.clone(), JsonValue::String(v.to_string()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             });
 
             let materials = row.materials.as_ref().map(|m| {
@@ -359,7 +357,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in m {
                     map.insert(k.clone(), JsonValue::String(v.to_string()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             });
 
             tx.execute(
@@ -405,7 +403,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                     &row.ascending_node,
                     &row.distance_to_arrival,
                     &row.main_star,
-                    &row.age,
+                    &(row.age as i32),
                     &row.spectral_class,
                     &row.luminosity,
                     &row.absolute_magnitude,
@@ -478,7 +476,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in m {
                     map.insert(k.clone(), JsonValue::Number((*v as u64).into()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             });
 
             tx.execute(
@@ -534,7 +532,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in &row.signal_counts {
                     map.insert(k.clone(), JsonValue::Number((*v as u64).into()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             };
 
             tx.execute(
@@ -569,7 +567,7 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                 for (k, v) in m {
                     map.insert(k.clone(), JsonValue::String(v.to_string()));
                 }
-                serde_json::to_string(&JsonValue::Object(map)).unwrap()
+                Json(JsonValue::Object(map))
             });
 
             tx.execute(
@@ -610,9 +608,9 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
                     &row.state,
                     &row.latitude,
                     &row.longitude,
-                    &row.landing_pad_large,
-                    &row.landing_pad_medium,
-                    &row.landing_pad_small,
+                    &(row.landing_pad_large as i32),
+                    &(row.landing_pad_medium as i32),
+                    &(row.landing_pad_small as i32),
                     &row.carrier_docking_access,
                 ],
             ).or_raise(|| DaoError {
