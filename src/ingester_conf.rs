@@ -29,7 +29,7 @@ impl IngesterConfig {
         let mut dump_path = env::home_dir()
             .ok_or_raise(|| ConfigInitializationError("Could not determine home directory".to_string()))?;
         dump_path.push("spansh_data");
-        dump_path.push("galaxy.json.gz");
+        dump_path.push("fragments");
         Ok(IngesterConfig {
             galaxy_dump_path: dump_path,
             db_host: "localhost".to_string(),
