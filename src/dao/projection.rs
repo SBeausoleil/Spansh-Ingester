@@ -180,7 +180,7 @@ impl Projector {
             security: system.security.clone(),
             population: system.population,
             body_count: system.body_count,
-            updated_at: system.date.clone(),
+            updated_at: utc_to_primitive(system.date),
             controlling_power: system.controlling_power.clone(),
             power_state: system.power_state.clone(),
             power_state_control_progress: system.power_state_control_progress,
@@ -418,7 +418,7 @@ impl Projector {
             body_id: EliteId64(body.body_id),
             id64: EliteId64(body.id64),
             name: body.name.clone(),
-            update_time: body.update_time.clone(),
+            update_time: utc_to_primitive(body.update_time),
             r#type: body.r#type.clone(),
             sub_type: body.sub_type.clone(),
             orbital_period: body.orbital_period,
@@ -460,7 +460,7 @@ impl Projector {
                     system_id64: EliteId64(system_id64),
                     body_id: EliteId64(body.body_id),
                     field_name: field_name.clone(),
-                    updated_at: updated_at.clone(),
+                    updated_at: utc_to_primitive(*updated_at),
                 });
             }
         }
@@ -494,7 +494,7 @@ impl Projector {
                     system_id64: EliteId64(system_id64),
                     body_id: EliteId64(body_id),
                     signal_counts: signals.signals.clone(),
-                    update_time: signals.update_time.clone(),
+                    update_time: signals.update_time.map(utc_to_primitive),
                     genuses: signals.genuses.clone(),
                 });
             }
@@ -540,7 +540,7 @@ impl Projector {
             self.rows.body_belt_ring_signals.push(BodyBeltRingSignalRow {
                 belt_ring_id,
                 signal_counts: signals.signals.clone(),
-                update_time: signals.update_time.clone(),
+                update_time: utc_to_primitive(signals.update_time),
             });
         }
     }
@@ -561,7 +561,7 @@ impl Projector {
             body_id: body_id.map(EliteId64),
             name: station.name.clone(),
             market_id: to_i64("station.market_id", station.market_id)?,
-            update_time: station.update_time.clone(),
+            update_time: utc_to_primitive(station.update_time),
             real_name: station.real_name.clone(),
             carrier_name: station.carrier_name.clone(),
             controlling_faction: station.controlling_faction.clone(),
@@ -590,7 +590,7 @@ impl Projector {
             self.rows.station_markets.push(StationMarketRow {
                 station_id,
                 prohibited_commodities: market.prohibited_commodities.clone(),
-                update_time: market.update_time.clone(),
+                update_time: utc_to_primitive(market.update_time),
             });
 
             for commodity in &market.commodities {
@@ -615,7 +615,7 @@ impl Projector {
         if let Some(shipyard) = &station.shipyard {
             self.rows.station_shipyards.push(StationShipyardRow {
                 station_id,
-                update_time: shipyard.update_time.clone(),
+                update_time: utc_to_primitive(shipyard.update_time),
             });
 
             for ship in &shipyard.ships {
@@ -633,7 +633,7 @@ impl Projector {
         if let Some(outfitting) = &station.outfitting {
             self.rows.station_outfittings.push(StationOutfittingRow {
                 station_id,
-                update_time: outfitting.update_time.clone(),
+                update_time: utc_to_primitive(outfitting.update_time),
             });
 
             for module in &outfitting.modules {
@@ -656,6 +656,14 @@ impl Projector {
 
         Ok(())
     }
+}
+
+/// Converts `UtcDateTime` to `PrimitiveDateTime` by discarding the implied UTC marker.
+///
+/// The schema stores all timestamps as `timestamp without time zone`, so the UTC
+/// assumption is captured by the application layer rather than the column type.
+fn utc_to_primitive(dt: time::UtcDateTime) -> time::PrimitiveDateTime {
+    time::PrimitiveDateTime::new(dt.date(), dt.time())
 }
 
 /// Converts an economy enum to the canonical dump/database label.

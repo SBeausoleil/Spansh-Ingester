@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use postgres_types::{ToSql, to_sql_checked};
-use time::UtcDateTime;
+use time::PrimitiveDateTime;
 
 use crate::model::enums::{
     Allegiance, AtmosphereType, BeltRingKind, BodyParentType, BodySubType, BodyType, CodexGenus,
@@ -57,7 +57,7 @@ pub struct SystemRow {
     pub security: Option<Security>,
     pub population: Option<u64>,
     pub body_count: Option<u32>,
-    pub updated_at: UtcDateTime,
+    pub updated_at: PrimitiveDateTime,
     pub controlling_power: Option<PowerName>,
     pub power_state: Option<PowerState>,
     pub power_state_control_progress: Option<Numeric>,
@@ -73,7 +73,7 @@ pub struct BodyRow {
     pub body_id: EliteId64,
     pub id64: EliteId64,
     pub name: String,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
     pub r#type: Option<BodyType>,
     pub sub_type: Option<BodySubType>,
     pub orbital_period: Option<Numeric>,
@@ -115,7 +115,7 @@ pub struct BodyTimestampRow {
     pub system_id64: EliteId64,
     pub body_id: EliteId64,
     pub field_name: String,
-    pub updated_at: UtcDateTime,
+    pub updated_at: PrimitiveDateTime,
 }
 
 /// Row for `elite.body_parent`.
@@ -134,7 +134,7 @@ pub struct BodySignalRow {
     pub system_id64: EliteId64,
     pub body_id: EliteId64,
     pub signal_counts: Option<JsonSignalCountMap>,
-    pub update_time: Option<UtcDateTime>,
+    pub update_time: Option<PrimitiveDateTime>,
     pub genuses: Option<Vec<CodexGenus>>,
 }
 
@@ -158,7 +158,7 @@ pub struct BodyBeltRingRow {
 pub struct BodyBeltRingSignalRow {
     pub belt_ring_id: i64,
     pub signal_counts: JsonSignalCountMap,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
 }
 
 /// Row for `elite.station`.
@@ -169,7 +169,7 @@ pub struct StationRow {
     pub body_id: Option<EliteId64>,
     pub name: String,
     pub market_id: i64,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
     pub real_name: Option<String>,
     pub carrier_name: Option<String>,
     pub controlling_faction: Option<String>,
@@ -196,7 +196,7 @@ pub struct StationRow {
 pub struct StationMarketRow {
     pub station_id: i64,
     pub prohibited_commodities: Vec<String>,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
 }
 
 /// Row for `elite.station_market_commodity`.
@@ -218,7 +218,7 @@ pub struct StationMarketCommodityRow {
 #[derive(Debug, Clone, PartialEq)]
 pub struct StationShipyardRow {
     pub station_id: i64,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
 }
 
 /// Row for `elite.station_shipyard_ship`.
@@ -235,7 +235,7 @@ pub struct StationShipyardShipRow {
 #[derive(Debug, Clone, PartialEq)]
 pub struct StationOutfittingRow {
     pub station_id: i64,
-    pub update_time: UtcDateTime,
+    pub update_time: PrimitiveDateTime,
 }
 
 /// Row for `elite.station_outfitting_module`.

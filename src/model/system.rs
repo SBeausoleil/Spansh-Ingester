@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use time::UtcDateTime;
 
 use crate::model::body::Body;
 use crate::model::enums::{
@@ -82,7 +83,8 @@ pub struct StarSystem {
     /// Number of bodies in the system.
     pub body_count: Option<u32>,
     /// Last update timestamp for this system.
-    pub date: String,
+    #[serde(rename = "date", deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub date: UtcDateTime,
     /// All bodies in the system.
     pub bodies: Vec<Body>,
     /// Space stations in the system.

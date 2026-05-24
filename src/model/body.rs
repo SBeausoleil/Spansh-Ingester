@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use time::UtcDateTime;
 
 use crate::model::enums::{
     AtmosphereType, BodyParentType, BodySubType, BodyType, CodexGenus, Luminosity, ReserveLevel,
@@ -15,8 +16,8 @@ pub type BodyParent = BTreeMap<BodyParentType, u64>;
 /// Arbitrary composition map (component -> percent/value).
 pub type CompositionMap = BTreeMap<String, Numeric>;
 
-/// Attribute timestamp map (attribute -> timestamp string).
-pub type TimestampMap = BTreeMap<String, String>;
+/// Attribute timestamp map (attribute -> parsed UTC timestamp).
+pub type TimestampMap = BTreeMap<String, UtcDateTime>;
 
 /// Signal count map (signal key -> count).
 pub type SignalMap = BTreeMap<String, u32>;
@@ -28,7 +29,8 @@ pub struct BodySignals {
     /// Signal counts by signal key.
     pub signals: Option<SignalMap>,
     /// Last update timestamp for the signal data.
-    pub update_time: Option<String>,
+    #[serde(default, deserialize_with = "crate::model::deserialize_opt_utc_date_time")]
+    pub update_time: Option<UtcDateTime>,
     /// Biological genuses present on the body.
     pub genuses: Option<Vec<CodexGenus>>,
 }
@@ -40,7 +42,8 @@ pub struct BeltRingSignals {
     /// Signal counts by signal key.
     pub signals: SignalMap,
     /// Last update timestamp for this signal set.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
 }
 
 /// Shared shape of a ring or belt entry.
@@ -74,7 +77,8 @@ pub struct Body {
     /// Body display name.
     pub name: String,
     /// Last update timestamp.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
     /// Body type.
     pub r#type: Option<BodyType>,
     /// Body subtype.
@@ -94,6 +98,7 @@ pub struct Body {
     /// Ascending node in degrees.
     pub ascending_node: Option<Numeric>,
     /// Per-field update timestamps.
+    #[serde(default, deserialize_with = "crate::model::deserialize_opt_utc_date_time_map")]
     pub timestamps: Option<TimestampMap>,
     /// Planetary stations physically located on this body.
     pub stations: Option<Vec<Station>>,

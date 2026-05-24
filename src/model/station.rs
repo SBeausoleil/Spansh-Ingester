@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
+use time::UtcDateTime;
 
 use crate::model::enums::{
     Allegiance, CommodityCategory, Economy, FactionState, Government, StationService, StationState,
@@ -54,7 +55,8 @@ pub struct StationMarket {
     /// Illegal commodities at this station.
     pub prohibited_commodities: Vec<String>,
     /// Last market update timestamp.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
 }
 
 /// Shipyard entry.
@@ -76,7 +78,8 @@ pub struct StationShipyard {
     /// Ships sold at this station.
     pub ships: Vec<ShipyardShip>,
     /// Last shipyard update timestamp.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
 }
 
 /// Outfitting module entry.
@@ -106,7 +109,8 @@ pub struct StationOutfitting {
     /// Modules sold at this station.
     pub modules: Vec<OutfittingModule>,
     /// Last outfitting update timestamp.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
 }
 
 /// A station from the Spansh dump.
@@ -119,7 +123,8 @@ pub struct Station {
     #[serde(rename = "id")]
     pub market_id: u64,
     /// Last station update timestamp.
-    pub update_time: String,
+    #[serde(deserialize_with = "crate::model::deserialize_utc_date_time")]
+    pub update_time: UtcDateTime,
     /// Real name (used by colonisation stations).
     pub real_name: Option<String>,
     /// Carrier-specific displayed name.
