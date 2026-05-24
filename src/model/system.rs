@@ -92,17 +92,20 @@ pub struct StarSystem {
     /// All bodies in the system.
     pub bodies: Vec<Body>,
     /// Space stations in the system.
-    pub stations: Option<Vec<Station>>,
+    #[serde(default, deserialize_with = "crate::model::station::deserialize_opt_station_vec")]
+    pub stations: Vec<Station>,
     /// Controlling faction.
     pub controlling_faction: Option<Faction>,
     /// All factions with influence in the system.
-    pub factions: Option<Vec<Faction>>,
+    pub factions: Vec<Faction>,
     /// Current power state.
     pub power_state: Option<PowerState>,
     /// Progress details for powers.
-    pub power_conflict_progress: Option<Vec<PowerConflictProgressEntry>>,
+    #[serde(default)]
+    pub power_conflict_progress: Vec<PowerConflictProgressEntry>,
     /// Powers that influence this system.
-    pub powers: Option<Vec<Option<PowerName>>>,
+    #[serde(default)]
+    pub powers: Vec<Option<PowerName>>,
     /// Per-field timestamp map.
     pub timestamps: Option<TimestampMap>,
     /// Controlling power.

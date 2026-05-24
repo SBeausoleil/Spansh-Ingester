@@ -561,7 +561,7 @@ impl Projector {
             update_time: utc_to_primitive(station.update_time),
             real_name: station.real_name.clone(),
             carrier_name: station.carrier_name.clone(),
-            controlling_faction: station.controlling_faction.clone(),
+            controlling_faction: Some(station.controlling_faction.clone()),
             controlling_faction_state: station.controlling_faction_state.clone(),
             distance_to_arrival: station.distance_to_arrival,
             primary_economy: station.primary_economy.clone(),

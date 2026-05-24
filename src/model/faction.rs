@@ -28,10 +28,13 @@ pub struct Faction {
     /// Influence in the range [0, 1] when present.
     pub influence: Option<Numeric>,
     /// Currently active states.
-    pub active_states: Option<Vec<FactionStateEntry>>,
+    #[serde(default)]
+    pub active_states: Vec<FactionStateEntry>,
     /// Pending states.
-    pub pending_states: Option<Vec<FactionStateEntry>>,
+    #[serde(default)]
+    pub pending_states: Vec<FactionStateEntry>,
     /// Recovering states.
-    pub recovering_states: Option<Vec<FactionStateEntry>>,
+    #[serde(default)]
+    pub recovering_states: Vec<FactionStateEntry>,
 }
 

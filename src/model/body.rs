@@ -32,7 +32,8 @@ pub struct BodySignals {
     #[serde(default, deserialize_with = "crate::model::deserialize_opt_utc_date_time")]
     pub update_time: Option<UtcDateTime>,
     /// Biological genuses present on the body.
-    pub genuses: Option<Vec<CodexGenus>>,
+    #[serde(default)]
+    pub genuses: Vec<CodexGenus>,
 }
 
 /// Signals attached to a belt or ring.
@@ -101,7 +102,8 @@ pub struct Body {
     #[serde(default, deserialize_with = "crate::model::deserialize_opt_utc_date_time_map")]
     pub timestamps: Option<TimestampMap>,
     /// Planetary stations physically located on this body.
-    pub stations: Option<Vec<Station>>,
+    #[serde(default, deserialize_with = "crate::model::station::deserialize_opt_station_vec")]
+    pub stations: Vec<Station>,
     /// Distance from arrival point in kilometers.
     pub distance_to_arrival: Option<Numeric>,
     /// Whether this star is the main star in its system.
@@ -128,7 +130,8 @@ pub struct Body {
     /// Axial tilt in radians.
     pub axial_tilt: Option<Numeric>,
     /// Parent chain entries.
-    pub parents: Option<Vec<BodyParent>>,
+    #[serde(default)]
+    pub parents: Vec<BodyParent>,
     /// Whether a planet is landable.
     pub is_landable: Option<bool>,
     /// Gravity relative to Earth.
@@ -156,9 +159,11 @@ pub struct Body {
     /// Reserve level.
     pub reserve_level: Option<ReserveLevel>,
     /// Rings attached to this body.
-    pub rings: Option<Vec<RingOrBelt>>,
+    #[serde(default)]
+    pub rings: Vec<RingOrBelt>,
     /// Belts attached to this body.
-    pub belts: Option<Vec<RingOrBelt>>,
+    #[serde(default)]
+    pub belts: Vec<RingOrBelt>,
 }
 
 

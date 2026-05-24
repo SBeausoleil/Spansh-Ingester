@@ -167,7 +167,7 @@ fn create_minimal_station() -> Station {
         update_time: test_timestamp(),
         real_name: None,
         carrier_name: None,
-        controlling_faction: Some("Test Faction".to_string()),
+        controlling_faction: "Test Faction".to_string(),
         controlling_faction_state: None,
         distance_to_arrival: Some(Decimal::from_str_exact("500.0").unwrap()),
         primary_economy: Some(Economy::Industrial),

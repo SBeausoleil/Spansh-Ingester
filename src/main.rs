@@ -1,3 +1,5 @@
+mod filter;
+
 use spansh_ingester::ingester_conf::IngesterConfig;
 use exn::{Result, ResultExt};
 use spansh_ingester::dao::system_dao::SystemDao;
