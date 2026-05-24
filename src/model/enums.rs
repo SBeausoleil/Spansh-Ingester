@@ -1,20 +1,26 @@
+use postgres_types::{FromSql, ToSql};
 use serde::{Deserialize, Serialize};
+use spansh_ingester_macros::expand_renames;
 
 /// Allegiance value used by systems, factions, and stations.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum Allegiance {
     Alliance,
     Empire,
     Federation,
     Guardian,
     Independent,
-    #[serde(rename = "Pilots Federation")]
+    #[rename_serde_postgres("Pilots Federation")]
     PilotsFederation,
     Thargoid,
 }
 
 /// Government type from the Spansh dump.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum Government {
     Anarchy,
     Communism,
@@ -29,26 +35,28 @@ pub enum Government {
     None,
     Patronage,
     Prison,
-    #[serde(rename = "Prison Colony")]
+    #[rename_serde_postgres("Prison Colony")]
     PrisonColony,
-    #[serde(rename = "Private Ownership")]
+    #[rename_serde_postgres("Private Ownership")]
     PrivateOwnership,
     Theocracy,
 }
 
 /// Economy type from the Spansh dump.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum Economy {
     Agriculture,
     Colony,
     Extraction,
-    #[serde(rename = "High Tech")]
+    #[rename_serde_postgres("High Tech")]
     HighTech,
     Industrial,
     Military,
     None,
     Prison,
-    #[serde(rename = "Private Enterprise")]
+    #[rename_serde_postgres("Private Enterprise")]
     PrivateEnterprise,
     Refinery,
     Repair,
@@ -59,7 +67,8 @@ pub enum Economy {
 }
 
 /// Security level of a system.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum Security {
     Anarchy,
     High,
@@ -68,7 +77,8 @@ pub enum Security {
 }
 
 /// Primary body kind.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum BodyType {
     Planet,
     Star,
@@ -76,134 +86,137 @@ pub enum BodyType {
 }
 
 /// Body subtype from the body dump.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum BodySubType {
-    #[serde(rename = "Ammonia world")]
+    #[rename_serde_postgres("Ammonia world")]
     AmmoniaWorld,
-    #[serde(rename = "Class I gas giant")]
+    #[rename_serde_postgres("Class I gas giant")]
     ClassIGasGiant,
-    #[serde(rename = "Class II gas giant")]
+    #[rename_serde_postgres("Class II gas giant")]
     ClassIiGasGiant,
-    #[serde(rename = "Class III gas giant")]
+    #[rename_serde_postgres("Class III gas giant")]
     ClassIiiGasGiant,
-    #[serde(rename = "Class IV gas giant")]
+    #[rename_serde_postgres("Class IV gas giant")]
     ClassIvGasGiant,
-    #[serde(rename = "Class V gas giant")]
+    #[rename_serde_postgres("Class V gas giant")]
     ClassVGasGiant,
-    #[serde(rename = "Earth-like world")]
+    #[rename_serde_postgres("Earth-like world")]
     EarthLikeWorld,
-    #[serde(rename = "Gas giant with ammonia-based life")]
+    #[rename_serde_postgres("Gas giant with ammonia-based life")]
     GasGiantWithAmmoniaBasedLife,
-    #[serde(rename = "Gas giant with water-based life")]
+    #[rename_serde_postgres("Gas giant with water-based life")]
     GasGiantWithWaterBasedLife,
-    #[serde(rename = "Helium gas giant")]
+    #[rename_serde_postgres("Helium gas giant")]
     HeliumGasGiant,
-    #[serde(rename = "Helium-rich gas giant")]
+    #[rename_serde_postgres("Helium-rich gas giant")]
     HeliumRichGasGiant,
-    #[serde(rename = "High metal content world")]
+    #[rename_serde_postgres("High metal content world")]
     HighMetalContentWorld,
-    #[serde(rename = "Icy body")]
+    #[rename_serde_postgres("Icy body")]
     IcyBody,
-    #[serde(rename = "Metal-rich body")]
+    #[rename_serde_postgres("Metal-rich body")]
     MetalRichBody,
-    #[serde(rename = "Rocky Ice world")]
+    #[rename_serde_postgres("Rocky Ice world")]
     RockyIceWorld,
-    #[serde(rename = "Rocky body")]
+    #[rename_serde_postgres("Rocky body")]
     RockyBody,
-    #[serde(rename = "Water giant")]
+    #[rename_serde_postgres("Water giant")]
     WaterGiant,
-    #[serde(rename = "Water world")]
+    #[rename_serde_postgres("Water world")]
     WaterWorld,
-    #[serde(rename = "A (Blue-White super giant) Star")]
+    #[rename_serde_postgres("A (Blue-White super giant) Star")]
     ABlueWhiteSuperGiantStar,
-    #[serde(rename = "A (Blue-White) Star")]
+    #[rename_serde_postgres("A (Blue-White) Star")]
     ABlueWhiteStar,
-    #[serde(rename = "B (Blue-White super giant) Star")]
+    #[rename_serde_postgres("B (Blue-White super giant) Star")]
     BBlueWhiteSuperGiantStar,
-    #[serde(rename = "B (Blue-White) Star")]
+    #[rename_serde_postgres("B (Blue-White) Star")]
     BBlueWhiteStar,
-    #[serde(rename = "Black Hole")]
+    #[rename_serde_postgres("Black Hole")]
     BlackHole,
-    #[serde(rename = "C Star")]
+    #[rename_serde_postgres("C Star")]
     CStar,
-    #[serde(rename = "CJ Star")]
+    #[rename_serde_postgres("CJ Star")]
     CjStar,
-    #[serde(rename = "CN Star")]
+    #[rename_serde_postgres("CN Star")]
     CnStar,
-    #[serde(rename = "F (White super giant) Star")]
+    #[rename_serde_postgres("F (White super giant) Star")]
     FWhiteSuperGiantStar,
-    #[serde(rename = "F (White) Star")]
+    #[rename_serde_postgres("F (White) Star")]
     FWhiteStar,
-    #[serde(rename = "G (White-Yellow super giant) Star")]
+    #[rename_serde_postgres("G (White-Yellow super giant) Star")]
     GWhiteYellowSuperGiantStar,
-    #[serde(rename = "G (White-Yellow) Star")]
+    #[rename_serde_postgres("G (White-Yellow) Star")]
     GWhiteYellowStar,
-    #[serde(rename = "Herbig Ae/Be Star")]
+    #[rename_serde_postgres("Herbig Ae/Be Star")]
     HerbigAeBeStar,
-    #[serde(rename = "K (Yellow-Orange giant) Star")]
+    #[rename_serde_postgres("K (Yellow-Orange giant) Star")]
     KYellowOrangeGiantStar,
-    #[serde(rename = "K (Yellow-Orange) Star")]
+    #[rename_serde_postgres("K (Yellow-Orange) Star")]
     KYellowOrangeStar,
-    #[serde(rename = "L (Brown dwarf) Star")]
+    #[rename_serde_postgres("L (Brown dwarf) Star")]
     LBrownDwarfStar,
-    #[serde(rename = "M (Red dwarf) Star")]
+    #[rename_serde_postgres("M (Red dwarf) Star")]
     MRedDwarfStar,
-    #[serde(rename = "M (Red giant) Star")]
+    #[rename_serde_postgres("M (Red giant) Star")]
     MRedGiantStar,
-    #[serde(rename = "M (Red super giant) Star")]
+    #[rename_serde_postgres("M (Red super giant) Star")]
     MRedSuperGiantStar,
-    #[serde(rename = "MS-type Star")]
+    #[rename_serde_postgres("MS-type Star")]
     MsTypeStar,
-    #[serde(rename = "Neutron Star")]
+    #[rename_serde_postgres("Neutron Star")]
     NeutronStar,
-    #[serde(rename = "O (Blue-White) Star")]
+    #[rename_serde_postgres("O (Blue-White) Star")]
     OBlueWhiteStar,
-    #[serde(rename = "S-type Star")]
+    #[rename_serde_postgres("S-type Star")]
     STypeStar,
-    #[serde(rename = "Supermassive Black Hole")]
+    #[rename_serde_postgres("Supermassive Black Hole")]
     SupermassiveBlackHole,
-    #[serde(rename = "T (Brown dwarf) Star")]
+    #[rename_serde_postgres("T (Brown dwarf) Star")]
     TBrownDwarfStar,
-    #[serde(rename = "T Tauri Star")]
+    #[rename_serde_postgres("T Tauri Star")]
     TTauriStar,
-    #[serde(rename = "White Dwarf (D) Star")]
+    #[rename_serde_postgres("White Dwarf (D) Star")]
     WhiteDwarfDStar,
-    #[serde(rename = "White Dwarf (DA) Star")]
+    #[rename_serde_postgres("White Dwarf (DA) Star")]
     WhiteDwarfDaStar,
-    #[serde(rename = "White Dwarf (DAB) Star")]
+    #[rename_serde_postgres("White Dwarf (DAB) Star")]
     WhiteDwarfDabStar,
-    #[serde(rename = "White Dwarf (DAV) Star")]
+    #[rename_serde_postgres("White Dwarf (DAV) Star")]
     WhiteDwarfDavStar,
-    #[serde(rename = "White Dwarf (DAZ) Star")]
+    #[rename_serde_postgres("White Dwarf (DAZ) Star")]
     WhiteDwarfDazStar,
-    #[serde(rename = "White Dwarf (DB) Star")]
+    #[rename_serde_postgres("White Dwarf (DB) Star")]
     WhiteDwarfDbStar,
-    #[serde(rename = "White Dwarf (DBV) Star")]
+    #[rename_serde_postgres("White Dwarf (DBV) Star")]
     WhiteDwarfDbvStar,
-    #[serde(rename = "White Dwarf (DBZ) Star")]
+    #[rename_serde_postgres("White Dwarf (DBZ) Star")]
     WhiteDwarfDbzStar,
-    #[serde(rename = "White Dwarf (DC) Star")]
+    #[rename_serde_postgres("White Dwarf (DC) Star")]
     WhiteDwarfDcStar,
-    #[serde(rename = "White Dwarf (DCV) Star")]
+    #[rename_serde_postgres("White Dwarf (DCV) Star")]
     WhiteDwarfDcvStar,
-    #[serde(rename = "White Dwarf (DQ) Star")]
+    #[rename_serde_postgres("White Dwarf (DQ) Star")]
     WhiteDwarfDqStar,
-    #[serde(rename = "Wolf-Rayet C Star")]
+    #[rename_serde_postgres("Wolf-Rayet C Star")]
     WolfRayetCStar,
-    #[serde(rename = "Wolf-Rayet N Star")]
+    #[rename_serde_postgres("Wolf-Rayet N Star")]
     WolfRayetNStar,
-    #[serde(rename = "Wolf-Rayet NC Star")]
+    #[rename_serde_postgres("Wolf-Rayet NC Star")]
     WolfRayetNcStar,
-    #[serde(rename = "Wolf-Rayet O Star")]
+    #[rename_serde_postgres("Wolf-Rayet O Star")]
     WolfRayetOStar,
-    #[serde(rename = "Wolf-Rayet Star")]
+    #[rename_serde_postgres("Wolf-Rayet Star")]
     WolfRayetStar,
-    #[serde(rename = "Y (Brown dwarf) Star")]
+    #[rename_serde_postgres("Y (Brown dwarf) Star")]
     YBrownDwarfStar,
 }
 
 /// Star luminosity class.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum Luminosity {
     I,
     II,
@@ -233,58 +246,62 @@ pub enum Luminosity {
 }
 
 /// Volcanism type for planetary bodies.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum VolcanismType {
-    #[serde(rename = "Carbon Dioxide Geysers")]
+    #[rename_serde_postgres("Carbon Dioxide Geysers")]
     CarbonDioxideGeysers,
-    #[serde(rename = "Major Carbon Dioxide Geysers")]
+    #[rename_serde_postgres("Major Carbon Dioxide Geysers")]
     MajorCarbonDioxideGeysers,
-    #[serde(rename = "Major Metallic Magma")]
+    #[rename_serde_postgres("Major Metallic Magma")]
     MajorMetallicMagma,
-    #[serde(rename = "Major Rocky Magma")]
+    #[rename_serde_postgres("Major Rocky Magma")]
     MajorRockyMagma,
-    #[serde(rename = "Major Silicate Vapour Geysers")]
+    #[rename_serde_postgres("Major Silicate Vapour Geysers")]
     MajorSilicateVapourGeysers,
-    #[serde(rename = "Major Water Geysers")]
+    #[rename_serde_postgres("Major Water Geysers")]
     MajorWaterGeysers,
-    #[serde(rename = "Major Water Magma")]
+    #[rename_serde_postgres("Major Water Magma")]
     MajorWaterMagma,
-    #[serde(rename = "Metallic Magma")]
+    #[rename_serde_postgres("Metallic Magma")]
     MetallicMagma,
-    #[serde(rename = "Minor Ammonia Magma")]
+    #[rename_serde_postgres("Minor Ammonia Magma")]
     MinorAmmoniaMagma,
-    #[serde(rename = "Minor Carbon Dioxide Geysers")]
+    #[rename_serde_postgres("Minor Carbon Dioxide Geysers")]
     MinorCarbonDioxideGeysers,
-    #[serde(rename = "Minor Metallic Magma")]
+    #[rename_serde_postgres("Minor Metallic Magma")]
     MinorMetallicMagma,
-    #[serde(rename = "Minor Methane Magma")]
+    #[rename_serde_postgres("Minor Methane Magma")]
     MinorMethaneMagma,
-    #[serde(rename = "Minor Nitrogen Magma")]
+    #[rename_serde_postgres("Minor Nitrogen Magma")]
     MinorNitrogenMagma,
-    #[serde(rename = "Minor Rocky Magma")]
+    #[rename_serde_postgres("Minor Rocky Magma")]
     MinorRockyMagma,
-    #[serde(rename = "Minor Silicate Vapour Geysers")]
+    #[rename_serde_postgres("Minor Silicate Vapour Geysers")]
     MinorSilicateVapourGeysers,
-    #[serde(rename = "Minor Water Geysers")]
+    #[rename_serde_postgres("Minor Water Geysers")]
     MinorWaterGeysers,
-    #[serde(rename = "Minor Water Magma")]
+    #[rename_serde_postgres("Minor Water Magma")]
     MinorWaterMagma,
-    #[serde(rename = "No volcanism")]
+    #[rename_serde_postgres("No volcanism")]
     NoVolcanism,
-    #[serde(rename = "Rocky Magma")]
+    #[rename_serde_postgres("Rocky Magma")]
     RockyMagma,
-    #[serde(rename = "Silicate Vapour Geysers")]
+    #[rename_serde_postgres("Silicate Vapour Geysers")]
     SilicateVapourGeysers,
-    #[serde(rename = "Water Geysers")]
+    #[rename_serde_postgres("Water Geysers")]
     WaterGeysers,
-    #[serde(rename = "Water Magma")]
+    #[rename_serde_postgres("Water Magma")]
     WaterMagma,
 }
 
 /// Terraforming state for planets.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum TerraformingState {
-    #[serde(rename = "Not terraformable")]
+    #[rename_serde_postgres("Not terraformable")]
     NotTerraformable,
     Terraformable,
     Terraformed,
@@ -292,7 +309,8 @@ pub enum TerraformingState {
 }
 
 /// Reserve level for planetary resources.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum ReserveLevel {
     Common,
     Depleted,
@@ -302,25 +320,29 @@ pub enum ReserveLevel {
 }
 
 /// Ring type.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum RingType {
     Icy,
-    #[serde(rename = "Metal Rich")]
+    #[rename_serde_postgres("Metal Rich")]
     MetalRich,
     Metallic,
     Rocky,
 }
 
 /// Belt/ring discriminator used in the relational schema.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
 #[serde(rename_all = "lowercase")]
+#[postgres(allow_mismatch)]
 pub enum BeltRingKind {
     Belt,
     Ring,
 }
 
 /// Parent body type used in body parent chains.
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum BodyParentType {
     Null,
     Star,
@@ -329,42 +351,45 @@ pub enum BodyParentType {
 }
 
 /// Faction state.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum FactionState {
     Blight,
     Boom,
     Bust,
-    #[serde(rename = "Civil Liberty")]
+    #[rename_serde_postgres("Civil Liberty")]
     CivilLiberty,
-    #[serde(rename = "Civil Unrest")]
+    #[rename_serde_postgres("Civil Unrest")]
     CivilUnrest,
-    #[serde(rename = "Civil War")]
+    #[rename_serde_postgres("Civil War")]
     CivilWar,
     Drought,
     Election,
     Expansion,
     Famine,
-    #[serde(rename = "Infrastructure Failure")]
+    #[rename_serde_postgres("Infrastructure Failure")]
     InfrastructureFailure,
     Investment,
     Lockdown,
-    #[serde(rename = "Natural Disaster")]
+    #[rename_serde_postgres("Natural Disaster")]
     NaturalDisaster,
     None,
     Outbreak,
-    #[serde(rename = "Pirate Attack")]
+    #[rename_serde_postgres("Pirate Attack")]
     PirateAttack,
-    #[serde(rename = "Public Holiday")]
+    #[rename_serde_postgres("Public Holiday")]
     PublicHoliday,
     Retreat,
-    #[serde(rename = "Terrorist Attack")]
+    #[rename_serde_postgres("Terrorist Attack")]
     TerroristAttack,
     War,
 }
 
 /// State bucket used in relational projection.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
 #[serde(rename_all = "lowercase")]
+#[postgres(allow_mismatch)]
 pub enum FactionStateBucket {
     Active,
     Pending,
@@ -372,36 +397,39 @@ pub enum FactionStateBucket {
 }
 
 /// Power names.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum PowerName {
-    #[serde(rename = "Aisling Duval")]
+    #[rename_serde_postgres("Aisling Duval")]
     AislingDuval,
-    #[serde(rename = "A. Lavigny-Duval")]
+    #[rename_serde_postgres("A. Lavigny-Duval")]
     ALavignyDuval,
-    #[serde(rename = "Archon Delaine")]
+    #[rename_serde_postgres("Archon Delaine")]
     ArchonDelaine,
-    #[serde(rename = "Denton Patreus")]
+    #[rename_serde_postgres("Denton Patreus")]
     DentonPatreus,
-    #[serde(rename = "Edmund Mahon")]
+    #[rename_serde_postgres("Edmund Mahon")]
     EdmundMahon,
-    #[serde(rename = "Felicia Winters")]
+    #[rename_serde_postgres("Felicia Winters")]
     FeliciaWinters,
-    #[serde(rename = "Jerome Archer")]
+    #[rename_serde_postgres("Jerome Archer")]
     JeromeArcher,
-    #[serde(rename = "Li Yong-Rui")]
+    #[rename_serde_postgres("Li Yong-Rui")]
     LiYongRui,
-    #[serde(rename = "Nakato Kaine")]
+    #[rename_serde_postgres("Nakato Kaine")]
     NakatoKaine,
-    #[serde(rename = "Pranav Antal")]
+    #[rename_serde_postgres("Pranav Antal")]
     PranavAntal,
-    #[serde(rename = "Yuri Grom")]
+    #[rename_serde_postgres("Yuri Grom")]
     YuriGrom,
-    #[serde(rename = "Zemina Torval")]
+    #[rename_serde_postgres("Zemina Torval")]
     ZeminaTorval,
 }
 
 /// Powerplay state.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum PowerState {
     Exploited,
     Fortified,
@@ -410,56 +438,61 @@ pub enum PowerState {
 }
 
 /// Thargoid war state.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum ThargoidState {
     None,
-    #[serde(rename = "Thargoid Controlled")]
+    #[rename_serde_postgres("Thargoid Controlled")]
     ThargoidControlled,
-    #[serde(rename = "Thargoid Harvest")]
+    #[rename_serde_postgres("Thargoid Harvest")]
     ThargoidHarvest,
-    #[serde(rename = "Thargoid Probing")]
+    #[rename_serde_postgres("Thargoid Probing")]
     ThargoidProbing,
-    #[serde(rename = "Thargoid Recovery")]
+    #[rename_serde_postgres("Thargoid Recovery")]
     ThargoidRecovery,
-    #[serde(rename = "Thargoid Stronghold")]
+    #[rename_serde_postgres("Thargoid Stronghold")]
     ThargoidStronghold,
 }
 
 /// Station kind.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum StationType {
-    #[serde(rename = "Asteroid base")]
+    #[rename_serde_postgres("Asteroid base")]
     AsteroidBase,
-    #[serde(rename = "Coriolis Starport")]
+    #[rename_serde_postgres("Coriolis Starport")]
     CoriolisStarport,
-    #[serde(rename = "Dockable Planet Station")]
+    #[rename_serde_postgres("Dockable Planet Station")]
     DockablePlanetStation,
-    #[serde(rename = "Dodec Starport")]
+    #[rename_serde_postgres("Dodec Starport")]
     DodecStarport,
-    #[serde(rename = "Drake-Class Carrier")]
+    #[rename_serde_postgres("Drake-Class Carrier")]
     DrakeClassCarrier,
-    #[serde(rename = "Mega ship")]
+    #[rename_serde_postgres("Mega ship")]
     MegaShip,
-    #[serde(rename = "Ocellus Starport")]
+    #[rename_serde_postgres("Ocellus Starport")]
     OcellusStarport,
-    #[serde(rename = "Orbis Starport")]
+    #[rename_serde_postgres("Orbis Starport")]
     OrbisStarport,
     Outpost,
-    #[serde(rename = "Planetary Construction Depot")]
+    #[rename_serde_postgres("Planetary Construction Depot")]
     PlanetaryConstructionDepot,
-    #[serde(rename = "Planetary Outpost")]
+    #[rename_serde_postgres("Planetary Outpost")]
     PlanetaryOutpost,
-    #[serde(rename = "Planetary Port")]
+    #[rename_serde_postgres("Planetary Port")]
     PlanetaryPort,
     Settlement,
-    #[serde(rename = "Space Construction Depot")]
+    #[rename_serde_postgres("Space Construction Depot")]
     SpaceConstructionDepot,
-    #[serde(rename = "Surface Settlement")]
+    #[rename_serde_postgres("Surface Settlement")]
     SurfaceSettlement,
 }
 
 /// Station operational state.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum StationState {
     Construction,
     Damaged,
@@ -468,15 +501,17 @@ pub enum StationState {
 }
 
 /// Service offered by a station.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum StationService {
-    #[serde(rename = "Flight Controller")]
+    #[rename_serde_postgres("Flight Controller")]
     FlightController,
-    #[serde(rename = "Station Operations")]
+    #[rename_serde_postgres("Station Operations")]
     StationOperations,
     Dock,
     Autodock,
-    #[serde(rename = "Station Menu")]
+    #[rename_serde_postgres("Station Menu")]
     StationMenu,
     Contacts,
     Refuel,
@@ -484,72 +519,74 @@ pub enum StationService {
     Repair,
     Workshop,
     Missions,
-    #[serde(rename = "Search and Rescue")]
+    #[rename_serde_postgres("Search and Rescue")]
     SearchAndRescue,
-    #[serde(rename = "Missions Generated")]
+    #[rename_serde_postgres("Missions Generated")]
     MissionsGenerated,
     Restock,
-    #[serde(rename = "Social Space")]
+    #[rename_serde_postgres("Social Space")]
     SocialSpace,
-    #[serde(rename = "Black Market")]
+    #[rename_serde_postgres("Black Market")]
     BlackMarket,
-    #[serde(rename = "Interstellar Factors Contact")]
+    #[rename_serde_postgres("Interstellar Factors Contact")]
     InterstellarFactorsContact,
     Powerplay,
-    #[serde(rename = "System Colonisation")]
+    #[rename_serde_postgres("System Colonisation")]
     SystemColonisation,
-    #[serde(rename = "Crew Lounge")]
+    #[rename_serde_postgres("Crew Lounge")]
     CrewLounge,
-    #[serde(rename = "Universal Cartographics")]
+    #[rename_serde_postgres("Universal Cartographics")]
     UniversalCartographics,
     Outfitting,
     Livery,
-    #[serde(rename = "Construction Services")]
+    #[rename_serde_postgres("Construction Services")]
     ConstructionServices,
     Shop,
     Bartender,
-    #[serde(rename = "Vista Genomics")]
+    #[rename_serde_postgres("Vista Genomics")]
     VistaGenomics,
     Shipyard,
-    #[serde(rename = "Pioneer Supplies")]
+    #[rename_serde_postgres("Pioneer Supplies")]
     PioneerSupplies,
-    #[serde(rename = "Apex Interstellar")]
+    #[rename_serde_postgres("Apex Interstellar")]
     ApexInterstellar,
     Tuning,
-    #[serde(rename = "Fleet Carrier Fuel")]
+    #[rename_serde_postgres("Fleet Carrier Fuel")]
     FleetCarrierFuel,
-    #[serde(rename = "Fleet Carrier Management")]
+    #[rename_serde_postgres("Fleet Carrier Management")]
     FleetCarrierManagement,
-    #[serde(rename = "Frontline Solutions")]
+    #[rename_serde_postgres("Frontline Solutions")]
     FrontlineSolutions,
-    #[serde(rename = "Refinery Contact")]
+    #[rename_serde_postgres("Refinery Contact")]
     RefineryContact,
-    #[serde(rename = "Redemption Office")]
+    #[rename_serde_postgres("Redemption Office")]
     RedemptionOffice,
-    #[serde(rename = "Technology Broker")]
+    #[rename_serde_postgres("Technology Broker")]
     TechnologyBroker,
-    #[serde(rename = "Material Trader")]
+    #[rename_serde_postgres("Material Trader")]
     MaterialTrader,
-    #[serde(rename = "Squadron Bank")]
+    #[rename_serde_postgres("Squadron Bank")]
     SquadronBank,
-    #[serde(rename = "Fleet Carrier Administration")]
+    #[rename_serde_postgres("Fleet Carrier Administration")]
     FleetCarrierAdministration,
-    #[serde(rename = "On Dock Mission")]
+    #[rename_serde_postgres("On Dock Mission")]
     OnDockMission,
-    #[serde(rename = "Fleet Carrier Vendor")]
+    #[rename_serde_postgres("Fleet Carrier Vendor")]
     FleetCarrierVendor,
 }
 
 /// Commodity category in station markets.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum CommodityCategory {
     Chemicals,
-    #[serde(rename = "Consumer Items")]
+    #[rename_serde_postgres("Consumer Items")]
     ConsumerItems,
     Foods,
-    #[serde(rename = "Industrial Materials")]
+    #[rename_serde_postgres("Industrial Materials")]
     IndustrialMaterials,
-    #[serde(rename = "Legal Drugs")]
+    #[rename_serde_postgres("Legal Drugs")]
     LegalDrugs,
     Machinery,
     Medicines,
@@ -564,580 +601,444 @@ pub enum CommodityCategory {
 }
 
 /// Codex genus values in body signals.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum CodexGenus {
-    #[serde(rename = "$Codex_Ent_Aleoids_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Aleoids_Genus_Name;")]
     Aleoids,
-    #[serde(rename = "$Codex_Ent_Bacterial_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Bacterial_Genus_Name;")]
     Bacterial,
-    #[serde(rename = "$Codex_Ent_Brancae_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Brancae_Name;")]
     Brancae,
-    #[serde(rename = "$Codex_Ent_Cactoid_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Cactoid_Genus_Name;")]
     Cactoid,
-    #[serde(rename = "$Codex_Ent_Clypeus_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Clypeus_Genus_Name;")]
     Clypeus,
-    #[serde(rename = "$Codex_Ent_Conchas_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Conchas_Genus_Name;")]
     Conchas,
-    #[serde(rename = "$Codex_Ent_Cone_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Cone_Name;")]
     Cone,
-    #[serde(rename = "$Codex_Ent_Electricae_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Electricae_Genus_Name;")]
     Electricae,
-    #[serde(rename = "$Codex_Ent_Fonticulus_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Fonticulus_Genus_Name;")]
     Fonticulus,
-    #[serde(rename = "$Codex_Ent_Fumerolas_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Fumerolas_Genus_Name;")]
     Fumerolas,
-    #[serde(rename = "$Codex_Ent_Fungoids_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Fungoids_Genus_Name;")]
     Fungoids,
-    #[serde(rename = "$Codex_Ent_Ground_Struct_Ice_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Ground_Struct_Ice_Name;")]
     GroundStructIce,
-    #[serde(rename = "$Codex_Ent_Osseus_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Osseus_Genus_Name;")]
     Osseus,
-    #[serde(rename = "$Codex_Ent_Recepta_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Recepta_Genus_Name;")]
     Recepta,
-    #[serde(rename = "$Codex_Ent_Shrubs_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Shrubs_Genus_Name;")]
     Shrubs,
-    #[serde(rename = "$Codex_Ent_Sphere_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Sphere_Name;")]
     Sphere,
-    #[serde(rename = "$Codex_Ent_Stratum_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Stratum_Genus_Name;")]
     Stratum,
-    #[serde(rename = "$Codex_Ent_Tubus_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Tubus_Genus_Name;")]
     Tubus,
-    #[serde(rename = "$Codex_Ent_Tussocks_Genus_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Tussocks_Genus_Name;")]
     Tussocks,
-    #[serde(rename = "$Codex_Ent_Tube_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Tube_Name;")]
     Tube,
-    #[serde(rename = "$Codex_Ent_Vents_Name;")]
+    #[rename_serde_postgres("$Codex_Ent_Vents_Name;")]
     Vents,
 }
 
 /// Star spectral class constrained by the database enum.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum SpectralClass {
-    #[serde(rename = "A")]
     A,
-    #[serde(rename = "A0")]
     A0,
-    #[serde(rename = "A1")]
     A1,
-    #[serde(rename = "A2")]
     A2,
-    #[serde(rename = "A3")]
     A3,
-    #[serde(rename = "A4")]
     A4,
-    #[serde(rename = "A5")]
     A5,
-    #[serde(rename = "A6")]
     A6,
-    #[serde(rename = "A7")]
     A7,
-    #[serde(rename = "A8")]
     A8,
-    #[serde(rename = "A9")]
     A9,
-    #[serde(rename = "AeBe0")]
+    #[rename_serde_postgres("AeBe0")]
     Aebe0,
-    #[serde(rename = "AeBe1")]
+    #[rename_serde_postgres("AeBe1")]
     Aebe1,
-    #[serde(rename = "AeBe2")]
+    #[rename_serde_postgres("AeBe2")]
     Aebe2,
-    #[serde(rename = "AeBe3")]
+    #[rename_serde_postgres("AeBe3")]
     Aebe3,
-    #[serde(rename = "AeBe4")]
+    #[rename_serde_postgres("AeBe4")]
     Aebe4,
-    #[serde(rename = "AeBe5")]
+    #[rename_serde_postgres("AeBe5")]
     Aebe5,
-    #[serde(rename = "AeBe6")]
+    #[rename_serde_postgres("AeBe6")]
     Aebe6,
-    #[serde(rename = "AeBe7")]
+    #[rename_serde_postgres("AeBe7")]
     Aebe7,
-    #[serde(rename = "AeBe8")]
+    #[rename_serde_postgres("AeBe8")]
     Aebe8,
-    #[serde(rename = "AeBe9")]
+    #[rename_serde_postgres("AeBe9")]
     Aebe9,
-    #[serde(rename = "B")]
     B,
-    #[serde(rename = "B0")]
     B0,
-    #[serde(rename = "B1")]
     B1,
-    #[serde(rename = "B2")]
     B2,
-    #[serde(rename = "B3")]
     B3,
-    #[serde(rename = "B4")]
     B4,
-    #[serde(rename = "B5")]
     B5,
-    #[serde(rename = "B6")]
     B6,
-    #[serde(rename = "B7")]
     B7,
-    #[serde(rename = "B8")]
     B8,
-    #[serde(rename = "B9")]
     B9,
-    #[serde(rename = "C0")]
     C0,
-    #[serde(rename = "C1")]
     C1,
-    #[serde(rename = "C2")]
     C2,
-    #[serde(rename = "C3")]
     C3,
-    #[serde(rename = "C4")]
     C4,
-    #[serde(rename = "C5")]
     C5,
-    #[serde(rename = "C6")]
     C6,
-    #[serde(rename = "C7")]
     C7,
-    #[serde(rename = "C8")]
     C8,
-    #[serde(rename = "C9")]
     C9,
-    #[serde(rename = "CJ4")]
+    #[rename_serde_postgres("CJ4")]
     Cj4,
-    #[serde(rename = "CJ5")]
+    #[rename_serde_postgres("CJ5")]
     Cj5,
-    #[serde(rename = "CJ6")]
+    #[rename_serde_postgres("CJ6")]
     Cj6,
-    #[serde(rename = "CN4")]
+    #[rename_serde_postgres("CN4")]
     Cn4,
-    #[serde(rename = "CN5")]
+    #[rename_serde_postgres("CN5")]
     Cn5,
-    #[serde(rename = "CN6")]
+    #[rename_serde_postgres("CN6")]
     Cn6,
-    #[serde(rename = "DA0")]
+    #[rename_serde_postgres("DA0")]
     Da0,
-    #[serde(rename = "DAB0")]
+    #[rename_serde_postgres("DAB0")]
     Dab0,
-    #[serde(rename = "DAV0")]
+    #[rename_serde_postgres("DAV0")]
     Dav0,
-    #[serde(rename = "DAZ0")]
+    #[rename_serde_postgres("DAZ0")]
     Daz0,
-    #[serde(rename = "DB0")]
+    #[rename_serde_postgres("DB0")]
     Db0,
-    #[serde(rename = "DC0")]
+    #[rename_serde_postgres("DC0")]
     Dc0,
-    #[serde(rename = "F")]
     F,
-    #[serde(rename = "F0")]
     F0,
-    #[serde(rename = "F1")]
     F1,
-    #[serde(rename = "F2")]
     F2,
-    #[serde(rename = "F3")]
     F3,
-    #[serde(rename = "F4")]
     F4,
-    #[serde(rename = "F5")]
     F5,
-    #[serde(rename = "F6")]
     F6,
-    #[serde(rename = "F7")]
     F7,
-    #[serde(rename = "F8")]
     F8,
-    #[serde(rename = "F9")]
     F9,
-    #[serde(rename = "G")]
     G,
-    #[serde(rename = "G0")]
     G0,
-    #[serde(rename = "G1")]
     G1,
-    #[serde(rename = "G2")]
     G2,
-    #[serde(rename = "G3")]
     G3,
-    #[serde(rename = "G4")]
     G4,
-    #[serde(rename = "G5")]
     G5,
-    #[serde(rename = "G6")]
     G6,
-    #[serde(rename = "G7")]
     G7,
-    #[serde(rename = "G8")]
     G8,
-    #[serde(rename = "G9")]
     G9,
-    #[serde(rename = "H0")]
     H0,
-    #[serde(rename = "K")]
     K,
-    #[serde(rename = "K0")]
     K0,
-    #[serde(rename = "K1")]
     K1,
-    #[serde(rename = "K2")]
     K2,
-    #[serde(rename = "K3")]
     K3,
-    #[serde(rename = "K4")]
     K4,
-    #[serde(rename = "K5")]
     K5,
-    #[serde(rename = "K6")]
     K6,
-    #[serde(rename = "K7")]
     K7,
-    #[serde(rename = "K8")]
     K8,
-    #[serde(rename = "K9")]
     K9,
-    #[serde(rename = "L")]
     L,
-    #[serde(rename = "L0")]
     L0,
-    #[serde(rename = "L1")]
     L1,
-    #[serde(rename = "L2")]
     L2,
-    #[serde(rename = "L3")]
     L3,
-    #[serde(rename = "L4")]
     L4,
-    #[serde(rename = "L5")]
     L5,
-    #[serde(rename = "L6")]
     L6,
-    #[serde(rename = "L7")]
     L7,
-    #[serde(rename = "L8")]
     L8,
-    #[serde(rename = "L9")]
     L9,
-    #[serde(rename = "M")]
     M,
-    #[serde(rename = "M0")]
     M0,
-    #[serde(rename = "M1")]
     M1,
-    #[serde(rename = "M2")]
     M2,
-    #[serde(rename = "M3")]
     M3,
-    #[serde(rename = "M4")]
     M4,
-    #[serde(rename = "M5")]
     M5,
-    #[serde(rename = "M6")]
     M6,
-    #[serde(rename = "M7")]
     M7,
-    #[serde(rename = "M8")]
     M8,
-    #[serde(rename = "M9")]
     M9,
-    #[serde(rename = "MS0")]
+    #[rename_serde_postgres("MS0")]
     Ms0,
-    #[serde(rename = "MS1")]
+    #[rename_serde_postgres("MS1")]
     Ms1,
-    #[serde(rename = "MS2")]
+    #[rename_serde_postgres("MS2")]
     Ms2,
-    #[serde(rename = "MS3")]
+    #[rename_serde_postgres("MS3")]
     Ms3,
-    #[serde(rename = "MS4")]
+    #[rename_serde_postgres("MS4")]
     Ms4,
-    #[serde(rename = "MS5")]
+    #[rename_serde_postgres("MS5")]
     Ms5,
-    #[serde(rename = "MS6")]
+    #[rename_serde_postgres("MS6")]
     Ms6,
-    #[serde(rename = "O")]
     O,
-    #[serde(rename = "O0")]
     O0,
-    #[serde(rename = "O1")]
     O1,
-    #[serde(rename = "O2")]
     O2,
-    #[serde(rename = "O3")]
     O3,
-    #[serde(rename = "O4")]
     O4,
-    #[serde(rename = "O5")]
     O5,
-    #[serde(rename = "O6")]
     O6,
-    #[serde(rename = "O7")]
     O7,
-    #[serde(rename = "O8")]
     O8,
-    #[serde(rename = "O9")]
     O9,
-    #[serde(rename = "S0")]
     S0,
-    #[serde(rename = "S1")]
     S1,
-    #[serde(rename = "S2")]
     S2,
-    #[serde(rename = "S3")]
     S3,
-    #[serde(rename = "S4")]
     S4,
-    #[serde(rename = "S5")]
     S5,
-    #[serde(rename = "S6")]
     S6,
-    #[serde(rename = "S7")]
     S7,
-    #[serde(rename = "T")]
     T,
-    #[serde(rename = "T0")]
     T0,
-    #[serde(rename = "T1")]
     T1,
-    #[serde(rename = "T2")]
     T2,
-    #[serde(rename = "T3")]
     T3,
-    #[serde(rename = "T4")]
     T4,
-    #[serde(rename = "T5")]
     T5,
-    #[serde(rename = "T6")]
     T6,
-    #[serde(rename = "T7")]
     T7,
-    #[serde(rename = "T8")]
     T8,
-    #[serde(rename = "T9")]
     T9,
-    #[serde(rename = "TTS0")]
+    #[rename_serde_postgres("TTS0")]
     Tts0,
-    #[serde(rename = "TTS1")]
+    #[rename_serde_postgres("TTS1")]
     Tts1,
-    #[serde(rename = "TTS2")]
+    #[rename_serde_postgres("TTS2")]
     Tts2,
-    #[serde(rename = "TTS3")]
+    #[rename_serde_postgres("TTS3")]
     Tts3,
-    #[serde(rename = "TTS4")]
+    #[rename_serde_postgres("TTS4")]
     Tts4,
-    #[serde(rename = "TTS5")]
+    #[rename_serde_postgres("TTS5")]
     Tts5,
-    #[serde(rename = "TTS6")]
+    #[rename_serde_postgres("TTS6")]
     Tts6,
-    #[serde(rename = "TTS7")]
+    #[rename_serde_postgres("TTS7")]
     Tts7,
-    #[serde(rename = "TTS8")]
+    #[rename_serde_postgres("TTS8")]
     Tts8,
-    #[serde(rename = "TTS9")]
+    #[rename_serde_postgres("TTS9")]
     Tts9,
-    #[serde(rename = "W1")]
     W1,
-    #[serde(rename = "W2")]
     W2,
-    #[serde(rename = "W3")]
     W3,
-    #[serde(rename = "W4")]
     W4,
-    #[serde(rename = "W5")]
     W5,
-    #[serde(rename = "W6")]
     W6,
-    #[serde(rename = "W7")]
     W7,
-    #[serde(rename = "W8")]
     W8,
-    #[serde(rename = "W9")]
     W9,
-    #[serde(rename = "WC0")]
+    #[rename_serde_postgres("WC0")]
     Wc0,
-    #[serde(rename = "WC2")]
+    #[rename_serde_postgres("WC2")]
     Wc2,
-    #[serde(rename = "WC5")]
+    #[rename_serde_postgres("WC5")]
     Wc5,
-    #[serde(rename = "WC6")]
+    #[rename_serde_postgres("WC6")]
     Wc6,
-    #[serde(rename = "WN0")]
+    #[rename_serde_postgres("WN0")]
     Wn0,
-    #[serde(rename = "WN3")]
+    #[rename_serde_postgres("WN3")]
     Wn3,
-    #[serde(rename = "WN5")]
+    #[rename_serde_postgres("WN5")]
     Wn5,
-    #[serde(rename = "WNC0")]
+    #[rename_serde_postgres("WNC0")]
     Wnc0,
-    #[serde(rename = "WO0")]
+    #[rename_serde_postgres("WO0")]
     Wo0,
-    #[serde(rename = "Y0")]
     Y0,
-    #[serde(rename = "Y1")]
     Y1,
-    #[serde(rename = "Y2")]
     Y2,
-    #[serde(rename = "Y3")]
     Y3,
-    #[serde(rename = "Y4")]
     Y4,
-    #[serde(rename = "Y5")]
     Y5,
-    #[serde(rename = "Y6")]
     Y6,
-    #[serde(rename = "Y9")]
     Y9,
 }
 
 /// Atmosphere type constrained by the database enum.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[expand_renames]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(allow_mismatch)]
 pub enum AtmosphereType {
-    #[serde(rename = "Ammonia")]
     Ammonia,
-    #[serde(rename = "Ammonia and Oxygen")]
+    #[rename_serde_postgres("Ammonia and Oxygen")]
     AmmoniaAndOxygen,
-    #[serde(rename = "Ammonia-rich")]
+    #[rename_serde_postgres("Ammonia-rich")]
     AmmoniaRich,
-    #[serde(rename = "Argon")]
     Argon,
-    #[serde(rename = "Argon-rich")]
+    #[rename_serde_postgres("Argon-rich")]
     ArgonRich,
-    #[serde(rename = "Carbon dioxide")]
+    #[rename_serde_postgres("Carbon dioxide")]
     CarbonDioxide,
-    #[serde(rename = "Carbon dioxide-rich")]
+    #[rename_serde_postgres("Carbon dioxide-rich")]
     CarbonDioxideRich,
-    #[serde(rename = "Helium")]
     Helium,
-    #[serde(rename = "Hot Argon")]
+    #[rename_serde_postgres("Hot Argon")]
     HotArgon,
-    #[serde(rename = "Hot Argon-rich")]
+    #[rename_serde_postgres("Hot Argon-rich")]
     HotArgonRich,
-    #[serde(rename = "Hot Carbon dioxide")]
+    #[rename_serde_postgres("Hot Carbon dioxide")]
     HotCarbonDioxide,
-    #[serde(rename = "Hot Carbon dioxide-rich")]
+    #[rename_serde_postgres("Hot Carbon dioxide-rich")]
     HotCarbonDioxideRich,
-    #[serde(rename = "Hot Metallic vapour")]
+    #[rename_serde_postgres("Hot Metallic vapour")]
     HotMetallicVapour,
-    #[serde(rename = "Hot Silicate vapour")]
+    #[rename_serde_postgres("Hot Silicate vapour")]
     HotSilicateVapour,
-    #[serde(rename = "Hot Sulphur dioxide")]
+    #[rename_serde_postgres("Hot Sulphur dioxide")]
     HotSulphurDioxide,
-    #[serde(rename = "Hot Water")]
+    #[rename_serde_postgres("Hot Water")]
     HotWater,
-    #[serde(rename = "Hot Water-rich")]
+    #[rename_serde_postgres("Hot Water-rich")]
     HotWaterRich,
-    #[serde(rename = "Hot thick Ammonia")]
+    #[rename_serde_postgres("Hot thick Ammonia")]
     HotThickAmmonia,
-    #[serde(rename = "Hot thick Ammonia-rich")]
+    #[rename_serde_postgres("Hot thick Ammonia-rich")]
     HotThickAmmoniaRich,
-    #[serde(rename = "Hot thick Argon")]
+    #[rename_serde_postgres("Hot thick Argon")]
     HotThickArgon,
-    #[serde(rename = "Hot thick Argon-rich")]
+    #[rename_serde_postgres("Hot thick Argon-rich")]
     HotThickArgonRich,
-    #[serde(rename = "Hot thick Carbon dioxide")]
+    #[rename_serde_postgres("Hot thick Carbon dioxide")]
     HotThickCarbonDioxide,
-    #[serde(rename = "Hot thick Carbon dioxide-rich")]
+    #[rename_serde_postgres("Hot thick Carbon dioxide-rich")]
     HotThickCarbonDioxideRich,
-    #[serde(rename = "Hot thick Metallic vapour")]
+    #[rename_serde_postgres("Hot thick Metallic vapour")]
     HotThickMetallicVapour,
-    #[serde(rename = "Hot thick Methane")]
+    #[rename_serde_postgres("Hot thick Methane")]
     HotThickMethane,
-    #[serde(rename = "Hot thick Methane-rich")]
+    #[rename_serde_postgres("Hot thick Methane-rich")]
     HotThickMethaneRich,
-    #[serde(rename = "Hot thick Nitrogen")]
+    #[rename_serde_postgres("Hot thick Nitrogen")]
     HotThickNitrogen,
-    #[serde(rename = "Hot thick Silicate vapour")]
+    #[rename_serde_postgres("Hot thick Silicate vapour")]
     HotThickSilicateVapour,
-    #[serde(rename = "Hot thick Sulphur dioxide")]
+    #[rename_serde_postgres("Hot thick Sulphur dioxide")]
     HotThickSulphurDioxide,
-    #[serde(rename = "Hot thick Water")]
+    #[rename_serde_postgres("Hot thick Water")]
     HotThickWater,
-    #[serde(rename = "Hot thick Water-rich")]
+    #[rename_serde_postgres("Hot thick Water-rich")]
     HotThickWaterRich,
-    #[serde(rename = "Hot thin Carbon dioxide")]
+    #[rename_serde_postgres("Hot thin Carbon dioxide")]
     HotThinCarbonDioxide,
-    #[serde(rename = "Hot thin Metallic vapour")]
+    #[rename_serde_postgres("Hot thin Metallic vapour")]
     HotThinMetallicVapour,
-    #[serde(rename = "Hot thin Silicate vapour")]
+    #[rename_serde_postgres("Hot thin Silicate vapour")]
     HotThinSilicateVapour,
-    #[serde(rename = "Hot thin Sulphur dioxide")]
+    #[rename_serde_postgres("Hot thin Sulphur dioxide")]
     HotThinSulphurDioxide,
-    #[serde(rename = "Methane")]
     Methane,
-    #[serde(rename = "Methane-rich")]
+    #[rename_serde_postgres("Methane-rich")]
     MethaneRich,
-    #[serde(rename = "Neon-rich")]
+    #[rename_serde_postgres("Neon-rich")]
     NeonRich,
-    #[serde(rename = "Nitrogen")]
     Nitrogen,
-    #[serde(rename = "No atmosphere")]
+    #[rename_serde_postgres("No atmosphere")]
     NoAtmosphere,
-    #[serde(rename = "Oxygen")]
     Oxygen,
-    #[serde(rename = "Suitable for water-based life")]
+    #[rename_serde_postgres("Suitable for water-based life")]
     SuitableForWaterBasedLife,
-    #[serde(rename = "Sulphur dioxide")]
+    #[rename_serde_postgres("Sulphur dioxide")]
     SulphurDioxide,
-    #[serde(rename = "Thick Ammonia")]
+    #[rename_serde_postgres("Thick Ammonia")]
     ThickAmmonia,
-    #[serde(rename = "Thick Ammonia and Oxygen")]
+    #[rename_serde_postgres("Thick Ammonia and Oxygen")]
     ThickAmmoniaAndOxygen,
-    #[serde(rename = "Thick Ammonia-rich")]
+    #[rename_serde_postgres("Thick Ammonia-rich")]
     ThickAmmoniaRich,
-    #[serde(rename = "Thick Argon")]
+    #[rename_serde_postgres("Thick Argon")]
     ThickArgon,
-    #[serde(rename = "Thick Argon-rich")]
+    #[rename_serde_postgres("Thick Argon-rich")]
     ThickArgonRich,
-    #[serde(rename = "Thick Carbon dioxide")]
+    #[rename_serde_postgres("Thick Carbon dioxide")]
     ThickCarbonDioxide,
-    #[serde(rename = "Thick Carbon dioxide-rich")]
+    #[rename_serde_postgres("Thick Carbon dioxide-rich")]
     ThickCarbonDioxideRich,
-    #[serde(rename = "Thick Helium")]
+    #[rename_serde_postgres("Thick Helium")]
     ThickHelium,
-    #[serde(rename = "Thick Methane")]
+    #[rename_serde_postgres("Thick Methane")]
     ThickMethane,
-    #[serde(rename = "Thick Methane-rich")]
+    #[rename_serde_postgres("Thick Methane-rich")]
     ThickMethaneRich,
-    #[serde(rename = "Thick Nitrogen")]
+    #[rename_serde_postgres("Thick Nitrogen")]
     ThickNitrogen,
-    #[serde(rename = "Thick No atmosphere")]
+    #[rename_serde_postgres("Thick No atmosphere")]
     ThickNoAtmosphere,
-    #[serde(rename = "Thick Suitable for water-based life")]
+    #[rename_serde_postgres("Thick Suitable for water-based life")]
     ThickSuitableForWaterBasedLife,
-    #[serde(rename = "Thick Sulphur dioxide")]
+    #[rename_serde_postgres("Thick Sulphur dioxide")]
     ThickSulphurDioxide,
-    #[serde(rename = "Thick Water")]
+    #[rename_serde_postgres("Thick Water")]
     ThickWater,
-    #[serde(rename = "Thick Water-rich")]
+    #[rename_serde_postgres("Thick Water-rich")]
     ThickWaterRich,
-    #[serde(rename = "Thin Ammonia")]
+    #[rename_serde_postgres("Thin Ammonia")]
     ThinAmmonia,
-    #[serde(rename = "Thin Ammonia and Oxygen")]
+    #[rename_serde_postgres("Thin Ammonia and Oxygen")]
     ThinAmmoniaAndOxygen,
-    #[serde(rename = "Thin Ammonia-rich")]
+    #[rename_serde_postgres("Thin Ammonia-rich")]
     ThinAmmoniaRich,
-    #[serde(rename = "Thin Argon")]
+    #[rename_serde_postgres("Thin Argon")]
     ThinArgon,
-    #[serde(rename = "Thin Argon-rich")]
+    #[rename_serde_postgres("Thin Argon-rich")]
     ThinArgonRich,
-    #[serde(rename = "Thin Carbon dioxide")]
+    #[rename_serde_postgres("Thin Carbon dioxide")]
     ThinCarbonDioxide,
-    #[serde(rename = "Thin Carbon dioxide-rich")]
+    #[rename_serde_postgres("Thin Carbon dioxide-rich")]
     ThinCarbonDioxideRich,
-    #[serde(rename = "Thin Helium")]
+    #[rename_serde_postgres("Thin Helium")]
     ThinHelium,
-    #[serde(rename = "Thin Methane")]
+    #[rename_serde_postgres("Thin Methane")]
     ThinMethane,
-    #[serde(rename = "Thin Methane-rich")]
+    #[rename_serde_postgres("Thin Methane-rich")]
     ThinMethaneRich,
-    #[serde(rename = "Thin Neon")]
+    #[rename_serde_postgres("Thin Neon")]
     ThinNeon,
-    #[serde(rename = "Thin Neon-rich")]
+    #[rename_serde_postgres("Thin Neon-rich")]
     ThinNeonRich,
-    #[serde(rename = "Thin Nitrogen")]
+    #[rename_serde_postgres("Thin Nitrogen")]
     ThinNitrogen,
-    #[serde(rename = "Thin Oxygen")]
+    #[rename_serde_postgres("Thin Oxygen")]
     ThinOxygen,
-    #[serde(rename = "Thin Sulphur dioxide")]
+    #[rename_serde_postgres("Thin Sulphur dioxide")]
     ThinSulphurDioxide,
-    #[serde(rename = "Thin Water")]
+    #[rename_serde_postgres("Thin Water")]
     ThinWater,
-    #[serde(rename = "Thin Water-rich")]
+    #[rename_serde_postgres("Thin Water-rich")]
     ThinWaterRich,
-    #[serde(rename = "Water")]
     Water,
-    #[serde(rename = "Water-rich")]
+    #[rename_serde_postgres("Water-rich")]
     WaterRich,
 }

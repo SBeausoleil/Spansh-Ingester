@@ -8,7 +8,7 @@ use exn::ResultExt;
 #[derive(Debug)]
 pub struct IngesterConfig {
     pub galaxy_dump_path: PathBuf,
-    pub db_url: String,
+    pub db_host: String,
     pub db_user: String,
     pub db_password: String
 }
@@ -32,7 +32,7 @@ impl IngesterConfig {
         dump_path.push("galaxy.json.gz");
         Ok(IngesterConfig {
             galaxy_dump_path: dump_path,
-            db_url: "localhost:5432/postgres".to_string(),
+            db_host: "localhost".to_string(),
             db_user: env::var("postgres_elite_user")
                 .or_raise(|| ConfigInitializationError("Could not determine Postgres user".to_string()))?,
             db_password: env::var("postgres_elite_pwd")

@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 exn = "0.3.1"
+spansh_ingester_macros = { path = "spansh_ingester_macros" }
 
 # JSON parsing
 serde = { version = "1.0.228", features = ["derive"] }
@@ -14,3 +15,4 @@ flate2 = "1.1.9"
 
 # Database interactions
 postgres = "0.19.13"
+postgres-types = { version = "0.2.13", features = ["derive"] }

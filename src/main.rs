@@ -1,5 +1,6 @@
 use crate::ingester_conf::IngesterConfig;
 use exn::{Result, ResultExt};
+use crate::dao::system_dao::SystemDao;
 
 mod parser;
 mod ingester_conf;
@@ -34,11 +35,15 @@ fn run() -> Result<(), IngesterError> {
             ))
         })?;
 
+    let mut dao = SystemDao::new(&config)
+        .or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
+    
     let mut counter = 0;
     loop {
         match reader.next_system() {
             Ok(Some(system)) => {
                 println!("System: {:?}\n", system);
+                dao.insert(&system).or_raise(|| IngesterError("Failed to insert system".to_string()))?;
                 counter += 1;
                 if counter == 5 {
                     return Ok(());
