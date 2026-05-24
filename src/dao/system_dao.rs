@@ -120,21 +120,29 @@ impl SystemDao {
                 serde_json::to_string(&JsonValue::Object(map)).unwrap()
             });
 
-            tx.execute(
-                "INSERT INTO elite.system (id64, name, coord_x, coord_y, coord_z, allegiance, government, \
-                 primary_economy, secondary_economy, security, population, body_count, updated_at, \
-                 controlling_power, power_state, power_state_control_progress, power_state_reinforcement, \
-                 power_state_undermining, timestamps) \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19) \
-                 ON CONFLICT (id64) DO UPDATE SET \
-                 name = EXCLUDED.name, coord_x = EXCLUDED.coord_x, coord_y = EXCLUDED.coord_y, \
-                 coord_z = EXCLUDED.coord_z, allegiance = EXCLUDED.allegiance, government = EXCLUDED.government, \
-                 primary_economy = EXCLUDED.primary_economy, secondary_economy = EXCLUDED.secondary_economy, \
-                 security = EXCLUDED.security, population = EXCLUDED.population, body_count = EXCLUDED.body_count, \
-                 updated_at = EXCLUDED.updated_at, controlling_power = EXCLUDED.controlling_power, \
-                 power_state = EXCLUDED.power_state, power_state_control_progress = EXCLUDED.power_state_control_progress, \
-                 power_state_reinforcement = EXCLUDED.power_state_reinforcement, power_state_undermining = EXCLUDED.power_state_undermining, \
-                 timestamps = EXCLUDED.timestamps",
+            tx.execute("INSERT INTO elite.system (id64, name, coord_x, coord_y, coord_z, allegiance, government,
+                          primary_economy, secondary_economy, security, population, body_count, updated_at,
+                          controlling_power, power_state, power_state_control_progress, power_state_reinforcement,
+                          power_state_undermining, timestamps)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19)
+ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
+                                 coord_x                      = EXCLUDED.coord_x,
+                                 coord_y                      = EXCLUDED.coord_y,
+                                 coord_z                      = EXCLUDED.coord_z,
+                                 allegiance                   = EXCLUDED.allegiance,
+                                 government                   = EXCLUDED.government,
+                                 primary_economy              = EXCLUDED.primary_economy,
+                                 secondary_economy            = EXCLUDED.secondary_economy,
+                                 security                     = EXCLUDED.security,
+                                 population                   = EXCLUDED.population,
+                                 body_count                   = EXCLUDED.body_count,
+                                 updated_at                   = EXCLUDED.updated_at,
+                                 controlling_power            = EXCLUDED.controlling_power,
+                                 power_state                  = EXCLUDED.power_state,
+                                 power_state_control_progress = EXCLUDED.power_state_control_progress,
+                                 power_state_reinforcement    = EXCLUDED.power_state_reinforcement,
+                                 power_state_undermining      = EXCLUDED.power_state_undermining,
+                                 timestamps                   = EXCLUDED.timestamps",
                 &[
                     &row.id64,
                     &row.name,
@@ -210,10 +218,10 @@ impl SystemDao {
         // Write system controlling faction
         for row in &rows.system_controlling_factions {
             tx.execute(
-                "INSERT INTO elite.system_controlling_faction (system_id64, faction_name, state, allegiance, government, influence) \
-                 VALUES ($1, $2, $3, $4, $5, $6) \
-                 ON CONFLICT (system_id64) DO UPDATE SET \
-                 faction_name = EXCLUDED.faction_name, state = EXCLUDED.state, allegiance = EXCLUDED.allegiance, \
+                "INSERT INTO elite.system_controlling_faction (system_id64, faction_name, state, allegiance, government, influence)
+                 VALUES ($1, $2, $3, $4, $5, $6)
+                 ON CONFLICT (system_id64) DO UPDATE SET
+                 faction_name = EXCLUDED.faction_name, state = EXCLUDED.state, allegiance = EXCLUDED.allegiance,
                  government = EXCLUDED.government, influence = EXCLUDED.influence",
                 &[
                     &row.system_id64,

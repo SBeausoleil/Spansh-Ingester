@@ -8,6 +8,7 @@ edition = "2024"
 [dependencies]
 exn = "0.3.1"
 spansh_ingester_macros = { path = "spansh_ingester_macros" }
+time = "0.3.47"
 
 # JSON parsing
 serde = { version = "1.0.228", features = ["derive"] }
