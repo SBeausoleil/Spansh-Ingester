@@ -1,10 +1,13 @@
 -- PostgreSQL schema for Spansh Galaxy dump (galaxy.schema.json)
 -- Time columns use timestamp without time zone by requirement.
 
+DROP SCHEMA IF EXISTS elite CASCADE;
+CREATE SCHEMA elite;
+
 create domain elite.u64 as numeric(20, 0)
   check (value >= 0);
 
-create type elite.allegiance_enum as enum (
+create type elite.allegiance as enum (
   'Alliance',
   'Empire',
   'Federation',
@@ -14,7 +17,7 @@ create type elite.allegiance_enum as enum (
   'Thargoid'
 );
 
-create type elite.government_enum as enum (
+create type elite.government as enum (
   'Anarchy',
   'Communism',
   'Confederacy',
@@ -33,7 +36,7 @@ create type elite.government_enum as enum (
   'Theocracy'
 );
 
-create type elite.economy_enum as enum (
+create type elite.economy as enum (
   'Agriculture',
   'Colony',
   'Extraction',
@@ -51,20 +54,20 @@ create type elite.economy_enum as enum (
   'Tourism'
 );
 
-create type elite.security_enum as enum (
+create type elite.security as enum (
   'Anarchy',
   'High',
   'Low',
   'Medium'
 );
 
-create type elite.body_type_enum as enum (
+create type elite.body_type as enum (
   'Planet',
   'Star',
   'Barycentre'
 );
 
-create type elite.body_sub_type_enum as enum (
+create type elite.body_sub_type as enum (
   'Ammonia world',
   'Class I gas giant',
   'Class II gas giant',
@@ -128,7 +131,7 @@ create type elite.body_sub_type_enum as enum (
   'Y (Brown dwarf) Star'
 );
 
-create type elite.spectral_class_enum as enum (
+create type elite.spectral_class as enum (
   'A',
   'A0',
   'A1',
@@ -314,14 +317,14 @@ create type elite.spectral_class_enum as enum (
   'Y9'
 );
 
-create type elite.luminosity_enum as enum (
+create type elite.luminosity as enum (
   'I', 'II', 'III', 'IIIa', 'IIIab', 'IIIb',
   'IIa', 'IIab', 'IIb', 'IV', 'IVa', 'IVab', 'IVb',
   'Ia', 'Ia0', 'Iab', 'Ib', 'O', 'V', 'VI', 'VII',
   'Va', 'Vab', 'Vb', 'Vz'
 );
 
-create type elite.volcanism_type_enum as enum (
+create type elite.volcanism_type as enum (
   'Carbon Dioxide Geysers',
   'Major Carbon Dioxide Geysers',
   'Major Metallic Magma',
@@ -346,7 +349,7 @@ create type elite.volcanism_type_enum as enum (
   'Water Magma'
 );
 
-create type elite.atmosphere_type_enum as enum (
+create type elite.atmosphere_type as enum (
   'Ammonia',
   'Ammonia and Oxygen',
   'Ammonia-rich',
@@ -427,14 +430,14 @@ create type elite.atmosphere_type_enum as enum (
   'Water-rich'
 );
 
-create type elite.terraforming_state_enum as enum (
+create type elite.terraforming_state as enum (
   'Not terraformable',
   'Terraformable',
   'Terraformed',
   'Terraforming'
 );
 
-create type elite.reserve_level_enum as enum (
+create type elite.reserve_level as enum (
   'Common',
   'Depleted',
   'Low',
@@ -442,19 +445,19 @@ create type elite.reserve_level_enum as enum (
   'Pristine'
 );
 
-create type elite.ring_type_enum as enum (
+create type elite.ring_type as enum (
   'Icy',
   'Metal Rich',
   'Metallic',
   'Rocky'
 );
 
-create type elite.belt_ring_kind_enum as enum (
+create type elite.belt_ring_kind as enum (
   'belt',
   'ring'
 );
 
-create type elite.faction_state_enum as enum (
+create type elite.faction_state as enum (
   'Blight',
   'Boom',
   'Bust',
@@ -478,13 +481,13 @@ create type elite.faction_state_enum as enum (
   'War'
 );
 
-create type elite.faction_state_bucket_enum as enum (
+create type elite.faction_state_bucket as enum (
   'active',
   'pending',
   'recovering'
 );
 
-create type elite.power_name_enum as enum (
+create type elite.power_name as enum (
   'Aisling Duval',
   'A. Lavigny-Duval',
   'Archon Delaine',
@@ -499,14 +502,14 @@ create type elite.power_name_enum as enum (
   'Zemina Torval'
 );
 
-create type elite.power_state_enum as enum (
+create type elite.power_state as enum (
   'Exploited',
   'Fortified',
   'Stronghold',
   'Unoccupied'
 );
 
-create type elite.thargoid_state_enum as enum (
+create type elite.thargoid_state as enum (
   'None',
   'Thargoid Controlled',
   'Thargoid Harvest',
@@ -515,7 +518,7 @@ create type elite.thargoid_state_enum as enum (
   'Thargoid Stronghold'
 );
 
-create type elite.station_type_enum as enum (
+create type elite.station_type as enum (
   'Asteroid base',
   'Coriolis Starport',
   'Dockable Planet Station',
@@ -533,14 +536,14 @@ create type elite.station_type_enum as enum (
   'Surface Settlement'
 );
 
-create type elite.station_state_enum as enum (
+create type elite.station_state as enum (
   'Construction',
   'Damaged',
   'UnderAttack',
   'UnderRepairs'
 );
 
-create type elite.station_service_enum as enum (
+create type elite.station_service as enum (
   'Flight Controller',
   'Station Operations',
   'Dock',
@@ -585,14 +588,14 @@ create type elite.station_service_enum as enum (
   'Fleet Carrier Vendor'
 );
 
-create type elite.body_parent_type_enum as enum (
+create type elite.body_parent_type as enum (
   'Null',
   'Star',
   'Planet',
   'Barycentre'
 );
 
-create type elite.commodity_category_enum as enum (
+create type elite.commodity_category as enum (
   'Chemicals',
   'Consumer Items',
   'Foods',
@@ -610,7 +613,7 @@ create type elite.commodity_category_enum as enum (
   'Weapons'
 );
 
-create type elite.codex_genus_enum as enum (
+create type elite.codex_genus as enum (
   '$Codex_Ent_Aleoids_Genus_Name;',
   '$Codex_Ent_Bacterial_Genus_Name;',
   '$Codex_Ent_Brancae_Name;',
@@ -640,16 +643,16 @@ create table elite.system (
   coord_x double precision not null,
   coord_y double precision not null,
   coord_z double precision not null,
-  allegiance elite.allegiance_enum,
-  government elite.government_enum,
-  primary_economy elite.economy_enum,
-  secondary_economy elite.economy_enum,
-  security elite.security_enum,
+  allegiance elite.allegiance,
+  government elite.government,
+  primary_economy elite.economy,
+  secondary_economy elite.economy,
+  security elite.security,
   population bigint check (population is null or population >= 0),
   body_count integer check (body_count is null or body_count >= 0),
   updated_at timestamp without time zone not null,
-  controlling_power elite.power_name_enum,
-  power_state elite.power_state_enum,
+  controlling_power elite.power_name,
+  power_state elite.power_state,
   power_state_control_progress numeric,
   power_state_reinforcement numeric check (power_state_reinforcement is null or power_state_reinforcement >= 0),
   power_state_undermining numeric check (power_state_undermining is null or power_state_undermining >= 0),
@@ -663,8 +666,8 @@ create table elite.body (
   id64 elite.u64 not null,
   name text not null,
   update_time timestamp without time zone not null,
-  type elite.body_type_enum,
-  sub_type elite.body_sub_type_enum,
+  type elite.body_type,
+  sub_type elite.body_sub_type,
   orbital_period numeric,
   semi_major_axis numeric,
   orbital_eccentricity numeric check (orbital_eccentricity is null or (orbital_eccentricity >= 0 and orbital_eccentricity <= 1)),
@@ -675,8 +678,8 @@ create table elite.body (
   distance_to_arrival numeric check (distance_to_arrival is null or distance_to_arrival >= 0),
   main_star boolean,
   age integer check (age is null or age >= 0),
-  spectral_class elite.spectral_class_enum,
-  luminosity elite.luminosity_enum,
+  spectral_class elite.spectral_class,
+  luminosity elite.luminosity,
   absolute_magnitude numeric,
   solar_masses numeric check (solar_masses is null or solar_masses >= 0),
   solar_radius numeric check (solar_radius is null or solar_radius >= 0),
@@ -689,13 +692,13 @@ create table elite.body (
   earth_masses numeric check (earth_masses is null or earth_masses >= 0),
   radius numeric check (radius is null or radius >= 0),
   surface_pressure numeric check (surface_pressure is null or surface_pressure >= 0),
-  volcanism_type elite.volcanism_type_enum,
-  atmosphere_type elite.atmosphere_type_enum,
+  volcanism_type elite.volcanism_type,
+  atmosphere_type elite.atmosphere_type,
   atmosphere_composition jsonb,
   solid_composition jsonb,
-  terraforming_state elite.terraforming_state_enum,
+  terraforming_state elite.terraforming_state,
   materials jsonb,
-  reserve_level elite.reserve_level_enum,
+  reserve_level elite.reserve_level,
   primary key (system_id64, body_id),
   unique (system_id64, id64),
   check (atmosphere_composition is null or jsonb_typeof(atmosphere_composition) = 'object'),
@@ -718,7 +721,7 @@ create table elite.body_parent (
   system_id64 elite.u64 not null,
   body_id elite.u64 not null,
   parent_order smallint not null,
-  parent_type elite.body_parent_type_enum not null,
+  parent_type elite.body_parent_type not null,
   parent_body_id elite.u64 not null,
   primary key (system_id64, body_id, parent_order),
   foreign key (system_id64, body_id)
@@ -731,7 +734,7 @@ create table elite.body_signal (
   body_id elite.u64 not null,
   signal_counts jsonb,
   update_time timestamp without time zone,
-  genuses elite.codex_genus_enum[],
+  genuses elite.codex_genus[],
   primary key (system_id64, body_id),
   foreign key (system_id64, body_id)
     references elite.body(system_id64, body_id)
@@ -744,9 +747,9 @@ create table elite.body_belt_ring (
   id bigserial primary key,
   system_id64 elite.u64 not null,
   body_id elite.u64 not null,
-  kind elite.belt_ring_kind_enum not null,
+  kind elite.belt_ring_kind not null,
   name text not null,
-  type elite.ring_type_enum not null,
+  type elite.ring_type not null,
   mass numeric not null check (mass >= 0),
   inner_radius numeric not null check (inner_radius >= 0),
   outer_radius numeric not null check (outer_radius >= 0),
@@ -776,16 +779,16 @@ create table elite.station (
   real_name text,
   carrier_name text,
   controlling_faction text,
-  controlling_faction_state elite.faction_state_enum,
+  controlling_faction_state elite.faction_state,
   distance_to_arrival numeric check (distance_to_arrival is null or distance_to_arrival >= 0),
-  primary_economy elite.economy_enum,
-  secondary_economy elite.economy_enum,
+  primary_economy elite.economy,
+  secondary_economy elite.economy,
   economies jsonb,
-  allegiance elite.allegiance_enum,
-  government elite.government_enum,
-  services elite.station_service_enum[],
-  type elite.station_type_enum,
-  state elite.station_state_enum,
+  allegiance elite.allegiance,
+  government elite.government,
+  services elite.station_service[],
+  type elite.station_type,
+  state elite.station_state,
   latitude numeric,
   longitude numeric,
   landing_pad_large integer check (landing_pad_large is null or landing_pad_large >= 0),
@@ -814,7 +817,7 @@ create table elite.station_market_commodity (
     on delete cascade,
   name text not null,
   symbol text not null,
-  category elite.commodity_category_enum not null,
+  category elite.commodity_category not null,
   commodity_id integer not null,
   demand integer not null check (demand >= 0),
   supply integer not null check (supply >= 0),
@@ -866,18 +869,18 @@ create table elite.station_outfitting_module (
 create table elite.faction (
   system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
   name text not null,
-  state elite.faction_state_enum,
-  allegiance elite.allegiance_enum,
-  government elite.government_enum,
+  state elite.faction_state,
+  allegiance elite.allegiance,
+  government elite.government,
   influence numeric check (influence is null or (influence >= 0 and influence <= 1)),
   primary key (system_id64, name)
 );
 
-create table elite.faction_state (
+create table elite.local_faction_state (
   system_id64 elite.u64 not null,
   faction_name text not null,
-  bucket elite.faction_state_bucket_enum not null,
-  state elite.faction_state_enum not null,
+  bucket elite.faction_state_bucket not null,
+  state elite.faction_state not null,
   trend numeric,
   primary key (system_id64, faction_name, bucket, state),
   foreign key (system_id64, faction_name)
@@ -890,9 +893,9 @@ create table elite.system_controlling_faction (
     references elite.system(id64)
     on delete cascade,
   faction_name text not null,
-  state elite.faction_state_enum,
-  allegiance elite.allegiance_enum,
-  government elite.government_enum,
+  state elite.faction_state,
+  allegiance elite.allegiance,
+  government elite.government,
   influence numeric check (influence is null or (influence >= 0 and influence <= 1)),
   foreign key (system_id64, faction_name)
     references elite.faction(system_id64, name)
@@ -900,8 +903,8 @@ create table elite.system_controlling_faction (
 
 create table elite.system_controlling_faction_state (
   system_id64 elite.u64 not null,
-  bucket elite.faction_state_bucket_enum not null,
-  state elite.faction_state_enum not null,
+  bucket elite.faction_state_bucket not null,
+  state elite.faction_state not null,
   trend numeric,
   primary key (system_id64, bucket, state),
   foreign key (system_id64)
@@ -912,14 +915,14 @@ create table elite.system_controlling_faction_state (
 create table elite.system_power (
   id bigserial primary key,
   system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  power elite.power_name_enum,
+  power elite.power_name,
   unique (system_id64, power)
 );
 
 create table elite.power_conflict_progress (
   id bigserial primary key,
   system_id64 elite.u64 not null references elite.system(id64) on delete cascade,
-  power elite.power_name_enum,
+  power elite.power_name,
   progress numeric not null check (progress >= 0),
   foreign key (system_id64, power)
     references elite.system_power(system_id64, power),
@@ -930,9 +933,9 @@ create table elite.thargoid_war (
   system_id64 elite.u64 primary key
     references elite.system(id64)
     on delete cascade,
-  current_state elite.thargoid_state_enum,
-  success_state elite.thargoid_state_enum,
-  failure_state elite.thargoid_state_enum,
+  current_state elite.thargoid_state,
+  success_state elite.thargoid_state,
+  failure_state elite.thargoid_state,
   progress numeric check (progress is null or (progress >= 0 and progress <= 1)),
   days_remaining numeric check (days_remaining is null or days_remaining >= 0),
   ports_remaining numeric check (ports_remaining is null or ports_remaining >= 0),
@@ -958,3 +961,4 @@ create unique index uq_system_power_single_null on elite.system_power(system_id6
   where power is null;
 create unique index uq_power_conflict_progress_single_null on elite.power_conflict_progress(system_id64)
   where power is null;
+

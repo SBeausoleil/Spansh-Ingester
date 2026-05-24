@@ -189,7 +189,7 @@ impl SystemDao {
         // Write faction states
         for row in &rows.faction_states {
             tx.execute(
-                "INSERT INTO elite.faction_state (system_id64, faction_name, bucket, state, trend) \
+                "INSERT INTO elite.local_faction_state (system_id64, faction_name, bucket, state, trend) \
                  VALUES ($1, $2, $3, $4, $5) \
                  ON CONFLICT (system_id64, faction_name, bucket, state) DO UPDATE SET \
                  trend = EXCLUDED.trend",

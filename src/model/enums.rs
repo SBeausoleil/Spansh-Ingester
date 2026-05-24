@@ -5,6 +5,7 @@ use spansh_ingester_macros::expand_renames;
 /// Allegiance value used by systems, factions, and stations.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "allegiance")]
 #[postgres(allow_mismatch)]
 pub enum Allegiance {
     Alliance,
@@ -20,6 +21,7 @@ pub enum Allegiance {
 /// Government type from the Spansh dump.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "government")]
 #[postgres(allow_mismatch)]
 pub enum Government {
     Anarchy,
@@ -45,6 +47,7 @@ pub enum Government {
 /// Economy type from the Spansh dump.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "economy")]
 #[postgres(allow_mismatch)]
 pub enum Economy {
     Agriculture,
@@ -68,6 +71,7 @@ pub enum Economy {
 
 /// Security level of a system.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "security")]
 #[postgres(allow_mismatch)]
 pub enum Security {
     Anarchy,
@@ -78,6 +82,7 @@ pub enum Security {
 
 /// Primary body kind.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "body_type")]
 #[postgres(allow_mismatch)]
 pub enum BodyType {
     Planet,
@@ -88,6 +93,7 @@ pub enum BodyType {
 /// Body subtype from the body dump.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "body_sub_type")]
 #[postgres(allow_mismatch)]
 pub enum BodySubType {
     #[rename_serde_postgres("Ammonia world")]
@@ -216,6 +222,7 @@ pub enum BodySubType {
 
 /// Star luminosity class.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "luminosity")]
 #[postgres(allow_mismatch)]
 pub enum Luminosity {
     I,
@@ -248,6 +255,7 @@ pub enum Luminosity {
 /// Volcanism type for planetary bodies.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "volcanism_type")]
 #[postgres(allow_mismatch)]
 pub enum VolcanismType {
     #[rename_serde_postgres("Carbon Dioxide Geysers")]
@@ -299,6 +307,7 @@ pub enum VolcanismType {
 /// Terraforming state for planets.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "terraforming_state")]
 #[postgres(allow_mismatch)]
 pub enum TerraformingState {
     #[rename_serde_postgres("Not terraformable")]
@@ -310,6 +319,7 @@ pub enum TerraformingState {
 
 /// Reserve level for planetary resources.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "reserve_level")]
 #[postgres(allow_mismatch)]
 pub enum ReserveLevel {
     Common,
@@ -322,6 +332,7 @@ pub enum ReserveLevel {
 /// Ring type.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "ring_type")]
 #[postgres(allow_mismatch)]
 pub enum RingType {
     Icy,
@@ -334,6 +345,7 @@ pub enum RingType {
 /// Belt/ring discriminator used in the relational schema.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
 #[serde(rename_all = "lowercase")]
+#[postgres(name = "belt_ring_kind")]
 #[postgres(allow_mismatch)]
 pub enum BeltRingKind {
     Belt,
@@ -342,6 +354,7 @@ pub enum BeltRingKind {
 
 /// Parent body type used in body parent chains.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "body_parent_type")]
 #[postgres(allow_mismatch)]
 pub enum BodyParentType {
     Null,
@@ -353,6 +366,7 @@ pub enum BodyParentType {
 /// Faction state.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "faction_state")]
 #[postgres(allow_mismatch)]
 pub enum FactionState {
     Blight,
@@ -389,6 +403,7 @@ pub enum FactionState {
 /// State bucket used in relational projection.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
 #[serde(rename_all = "lowercase")]
+#[postgres(name = "faction_state_bucket")]
 #[postgres(allow_mismatch)]
 pub enum FactionStateBucket {
     Active,
@@ -399,6 +414,7 @@ pub enum FactionStateBucket {
 /// Power names.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "power_name")]
 #[postgres(allow_mismatch)]
 pub enum PowerName {
     #[rename_serde_postgres("Aisling Duval")]
@@ -429,6 +445,7 @@ pub enum PowerName {
 
 /// Powerplay state.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "power_state")]
 #[postgres(allow_mismatch)]
 pub enum PowerState {
     Exploited,
@@ -440,6 +457,7 @@ pub enum PowerState {
 /// Thargoid war state.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "thargoid_state")]
 #[postgres(allow_mismatch)]
 pub enum ThargoidState {
     None,
@@ -458,6 +476,7 @@ pub enum ThargoidState {
 /// Station kind.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "station_type")]
 #[postgres(allow_mismatch)]
 pub enum StationType {
     #[rename_serde_postgres("Asteroid base")]
@@ -492,6 +511,7 @@ pub enum StationType {
 
 /// Station operational state.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "station_state")]
 #[postgres(allow_mismatch)]
 pub enum StationState {
     Construction,
@@ -503,6 +523,7 @@ pub enum StationState {
 /// Service offered by a station.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "station_service")]
 #[postgres(allow_mismatch)]
 pub enum StationService {
     #[rename_serde_postgres("Flight Controller")]
@@ -578,6 +599,7 @@ pub enum StationService {
 /// Commodity category in station markets.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "commodity_category")]
 #[postgres(allow_mismatch)]
 pub enum CommodityCategory {
     Chemicals,
@@ -603,6 +625,7 @@ pub enum CommodityCategory {
 /// Codex genus values in body signals.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "codex_genus")]
 #[postgres(allow_mismatch)]
 pub enum CodexGenus {
     #[rename_serde_postgres("$Codex_Ent_Aleoids_Genus_Name;")]
@@ -652,6 +675,7 @@ pub enum CodexGenus {
 /// Star spectral class constrained by the database enum.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "spectral_class")]
 #[postgres(allow_mismatch)]
 pub enum SpectralClass {
     A,
@@ -890,6 +914,7 @@ pub enum SpectralClass {
 /// Atmosphere type constrained by the database enum.
 #[expand_renames]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSql, FromSql)]
+#[postgres(name = "atmosphere_type")]
 #[postgres(allow_mismatch)]
 pub enum AtmosphereType {
     Ammonia,
@@ -1042,3 +1067,4 @@ pub enum AtmosphereType {
     #[rename_serde_postgres("Water-rich")]
     WaterRich,
 }
+
