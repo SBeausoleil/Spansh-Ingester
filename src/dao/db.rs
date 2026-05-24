@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use postgres_types::{ToSql, to_sql_checked};
+
 use crate::model::enums::{
     Allegiance, AtmosphereType, BeltRingKind, BodyParentType, BodySubType, BodyType, CodexGenus,
     CommodityCategory, Economy, FactionState, FactionStateBucket, Government, Luminosity,
@@ -9,7 +11,27 @@ use crate::model::enums::{
 use crate::model::Numeric;
 
 /// Unsigned 64-bit identifier used by the `elite.u64` domain.
-pub type EliteId64 = u64;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct EliteId64(pub u64);
+
+impl ToSql for EliteId64 {
+    fn to_sql(&self, _ty: &postgres_types::Type, out: &mut postgres::types::private::BytesMut) -> Result<postgres_types::IsNull, Box<dyn std::error::Error + Sync + Send>>
+    where
+        Self: Sized {
+        rust_decimal::Decimal::from(self.0).to_sql(&postgres_types::Type::NUMERIC, out)
+
+    }
+
+    fn accepts(ty: &postgres_types::Type) -> bool
+    where
+        Self: Sized {
+        rust_decimal::Decimal::accepts(ty)
+            || (ty.schema() == "elite" && ty.name() == "u64")
+    }
+
+    to_sql_checked!();
+}
+
 
 /// Timestamp value stored in `timestamp without time zone` columns.
 pub type DbTimestamp = String;

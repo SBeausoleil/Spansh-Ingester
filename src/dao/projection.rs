@@ -3,8 +3,9 @@ use std::collections::{BTreeMap, HashSet};
 
 use exn::{Result, bail};
 
+use crate::dao::db::EliteId64;
 use crate::model::body::{Body, BodySignals, RingOrBelt};
-use crate::model::db::{
+use crate::dao::db::{
     BodyBeltRingRow, BodyBeltRingSignalRow, BodyParentRow, BodyRow, BodySignalRow, BodyTimestampRow,
     FactionRow, FactionStateRow, PowerConflictProgressRow, StationMarketCommodityRow,
     StationMarketRow, StationOutfittingModuleRow, StationOutfittingRow, StationRow,
@@ -167,7 +168,7 @@ impl Projector {
     /// Projects one system and all nested objects into row vectors.
     pub fn project_system(&mut self, system: &StarSystem) -> Result<(), ProjectionError> {
         self.rows.systems.push(SystemRow {
-            id64: system.id64,
+            id64: EliteId64(system.id64),
             name: system.name.clone(),
             coord_x: system.coords.x,
             coord_y: system.coords.y,
@@ -229,7 +230,7 @@ impl Projector {
             self.rows
                 .system_controlling_factions
                 .push(SystemControllingFactionRow {
-                    system_id64: system.id64,
+                    system_id64: EliteId64(system.id64),
                     faction_name: controlling.name.clone(),
                     state: controlling.state.clone(),
                     allegiance: controlling.allegiance.clone(),
@@ -244,7 +245,7 @@ impl Projector {
     /// Projects one faction and all bucketed state rows.
     fn project_faction(&mut self, system_id64: u64, faction: &Faction) {
         self.rows.factions.push(FactionRow {
-            system_id64,
+            system_id64: EliteId64(system_id64),
             name: faction.name.clone(),
             state: faction.state.clone(),
             allegiance: faction.allegiance.clone(),
@@ -284,7 +285,7 @@ impl Projector {
             for entry in states {
                 if let Some(state) = entry.state.clone() {
                     self.rows.faction_states.push(FactionStateRow {
-                        system_id64,
+                        system_id64: EliteId64(system_id64),
                         faction_name: faction_name.to_owned(),
                         bucket: bucket.clone(),
                         state,
@@ -327,7 +328,7 @@ impl Projector {
                     self.rows
                         .system_controlling_faction_states
                         .push(SystemControllingFactionStateRow {
-                            system_id64,
+                            system_id64: EliteId64(system_id64),
                             bucket: bucket.clone(),
                             state,
                             trend: entry.trend,
@@ -361,7 +362,7 @@ impl Projector {
             self.next_system_power_id += 1;
             self.rows.system_powers.push(SystemPowerRow {
                 id: self.next_system_power_id,
-                system_id64: system.id64,
+                system_id64: EliteId64(system.id64),
                 power,
             });
         }
@@ -373,7 +374,7 @@ impl Projector {
                     .power_conflict_progresses
                     .push(PowerConflictProgressRow {
                         id: self.next_power_conflict_progress_id,
-                        system_id64: system.id64,
+                        system_id64: EliteId64(system.id64),
                         power: progress.power.clone(),
                         progress: progress.progress,
                     });
@@ -387,7 +388,7 @@ impl Projector {
     fn project_thargoid_war(&mut self, system: &StarSystem) {
         if let Some(war) = &system.thargoid_war {
             self.rows.thargoid_wars.push(ThargoidWarRow {
-                system_id64: system.id64,
+                system_id64: EliteId64(system.id64),
                 current_state: war.current_state.clone(),
                 success_state: war.success_state.clone(),
                 failure_state: war.failure_state.clone(),
@@ -413,9 +414,9 @@ impl Projector {
         };
 
         self.rows.bodies.push(BodyRow {
-            system_id64,
-            body_id: body.body_id,
-            id64: body.id64,
+            system_id64: EliteId64(system_id64),
+            body_id: EliteId64(body.body_id),
+            id64: EliteId64(body.id64),
             name: body.name.clone(),
             update_time: body.update_time.clone(),
             r#type: body.r#type.clone(),
@@ -456,8 +457,8 @@ impl Projector {
         if let Some(timestamps) = &body.timestamps {
             for (field_name, updated_at) in timestamps {
                 self.rows.body_timestamps.push(BodyTimestampRow {
-                    system_id64,
-                    body_id: body.body_id,
+                    system_id64: EliteId64(system_id64),
+                    body_id: EliteId64(body.body_id),
                     field_name: field_name.clone(),
                     updated_at: updated_at.clone(),
                 });
@@ -469,11 +470,11 @@ impl Projector {
             for parent_map in parents {
                 for (parent_type, parent_body_id) in parent_map {
                     self.rows.body_parents.push(BodyParentRow {
-                        system_id64,
-                        body_id: body.body_id,
+                        system_id64: EliteId64(system_id64),
+                        body_id: EliteId64(body.body_id),
                         parent_order: to_i16("body.parent_order", parent_order)?,
                         parent_type: parent_type.clone(),
-                        parent_body_id: *parent_body_id,
+                        parent_body_id: EliteId64(*parent_body_id),
                     });
                     parent_order += 1;
                 }
@@ -490,8 +491,8 @@ impl Projector {
         if let Some(signals) = signals {
             if signals.signals.is_some() || signals.update_time.is_some() || signals.genuses.is_some() {
                 self.rows.body_signals.push(BodySignalRow {
-                    system_id64,
-                    body_id,
+                    system_id64: EliteId64(system_id64),
+                    body_id: EliteId64(body_id),
                     signal_counts: signals.signals.clone(),
                     update_time: signals.update_time.clone(),
                     genuses: signals.genuses.clone(),
@@ -524,15 +525,15 @@ impl Projector {
 
         self.rows.body_belt_rings.push(BodyBeltRingRow {
             id: belt_ring_id,
-            system_id64,
-            body_id,
+            system_id64: EliteId64(system_id64),
+            body_id: EliteId64(body_id),
             kind,
             name: ring.name.clone(),
             r#type: ring.r#type.clone(),
             mass: ring.mass,
             inner_radius: ring.inner_radius,
             outer_radius: ring.outer_radius,
-            id64: ring.id64,
+            id64: ring.id64.map(EliteId64),
         });
 
         if let Some(signals) = &ring.signals {
@@ -556,8 +557,8 @@ impl Projector {
 
         self.rows.stations.push(StationRow {
             id: station_id,
-            system_id64,
-            body_id,
+            system_id64: EliteId64(system_id64),
+            body_id: body_id.map(EliteId64),
             name: station.name.clone(),
             market_id: to_i64("station.market_id", station.market_id)?,
             update_time: station.update_time.clone(),
@@ -697,7 +698,7 @@ fn to_i16(field: &'static str, value: usize) -> Result<i16, ProjectionError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Projector, project_star_system};
+    use super::{EliteId64, Projector, project_star_system};
     use crate::model::system::StarSystem;
 
     /// Builds a minimal `StarSystem` fixture with one synthetic power association.
@@ -729,7 +730,7 @@ mod tests {
         let rows = project_star_system(&system).expect("single-system projection should succeed");
 
         assert_eq!(rows.systems.len(), 1, "one system row is expected");
-        assert_eq!(rows.systems[0].id64, 100, "projected system id should match input");
+        assert_eq!(rows.systems[0].id64, EliteId64(100), "projected system id should match input");
         assert_eq!(rows.system_powers.len(), 1, "one power row is expected");
     }
 

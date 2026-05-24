@@ -21,7 +21,16 @@ pub enum DaoErrorKind {
 impl std::error::Error for DaoError {}
 impl std::fmt::Display for DaoError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "DAO error: {:?}", self)
+        match &self.failed_system {
+            Some(system) => write!(
+                f,
+                "DAO error ({:?}): {} [system id64: {:?}]",
+                self.kind,
+                self.message,
+                system.id64
+            ),
+            None => write!(f, "DAO error ({:?}): {}", self.kind, self.message),
+        }
     }
 }
 
@@ -127,7 +136,7 @@ impl SystemDao {
                  power_state_reinforcement = EXCLUDED.power_state_reinforcement, power_state_undermining = EXCLUDED.power_state_undermining, \
                  timestamps = EXCLUDED.timestamps",
                 &[
-                    &row.id64.to_string(),
+                    &row.id64,
                     &row.name,
                     &row.coord_x,
                     &row.coord_y,
@@ -163,7 +172,7 @@ impl SystemDao {
                  state = EXCLUDED.state, allegiance = EXCLUDED.allegiance, government = EXCLUDED.government, \
                  influence = EXCLUDED.influence",
                 &[
-                    &row.system_id64.to_string(),
+                    &row.system_id64,
                     &row.name,
                     &row.state,
                     &row.allegiance,
@@ -185,7 +194,7 @@ impl SystemDao {
                  ON CONFLICT (system_id64, faction_name, bucket, state) DO UPDATE SET \
                  trend = EXCLUDED.trend",
                 &[
-                    &row.system_id64.to_string(),
+                    &row.system_id64,
                     &row.faction_name,
                     &row.bucket,
                     &row.state,
@@ -207,7 +216,7 @@ impl SystemDao {
                  faction_name = EXCLUDED.faction_name, state = EXCLUDED.state, allegiance = EXCLUDED.allegiance, \
                  government = EXCLUDED.government, influence = EXCLUDED.influence",
                 &[
-                    &row.system_id64.to_string(),
+                    &row.system_id64,
                     &row.faction_name,
                     &row.state,
                     &row.allegiance,
@@ -229,7 +238,7 @@ impl SystemDao {
                  ON CONFLICT (system_id64, bucket, state) DO UPDATE SET \
                  trend = EXCLUDED.trend",
                 &[
-                    &row.system_id64.to_string(),
+                    &row.system_id64,
                     &row.bucket,
                     &row.state,
                     &row.trend,
@@ -257,7 +266,7 @@ impl SystemDao {
             tx.execute(
                 "INSERT INTO elite.system_power (system_id64, power) VALUES ($1, $2) \
                  ON CONFLICT (system_id64, power) DO UPDATE SET power = EXCLUDED.power",
-                &[&row.system_id64.to_string(), &row.power],
+                &[&row.system_id64, &row.power],
             ).or_raise(|| DaoError {
                 kind: DaoErrorKind::PostgresError,
                 message: "Failed to upsert system power".to_string(),
@@ -271,7 +280,7 @@ impl SystemDao {
                 "INSERT INTO elite.power_conflict_progress (system_id64, power, progress) \
                  VALUES ($1, $2, $3) \
                  ON CONFLICT (system_id64, power) DO UPDATE SET progress = EXCLUDED.progress",
-                &[&row.system_id64.to_string(), &row.power, &row.progress],
+                &[&row.system_id64, &row.power, &row.progress],
             ).or_raise(|| DaoError {
                 kind: DaoErrorKind::PostgresError,
                 message: "Failed to upsert power conflict progress".to_string(),
@@ -291,7 +300,7 @@ impl SystemDao {
                  days_remaining = EXCLUDED.days_remaining, ports_remaining = EXCLUDED.ports_remaining, \
                  success_reached = EXCLUDED.success_reached",
                 &[
-                    &row.system_id64.to_string(),
+                    &row.system_id64,
                     &row.current_state,
                     &row.success_state,
                     &row.failure_state,
@@ -372,9 +381,9 @@ impl SystemDao {
                  terraforming_state = EXCLUDED.terraforming_state, materials = EXCLUDED.materials, \
                  reserve_level = EXCLUDED.reserve_level",
                 &[
-                    &row.system_id64.to_string(),
-                    &row.body_id.to_string(),
-                    &row.id64.to_string(),
+                    &row.system_id64,
+                    &row.body_id,
+                    &row.id64,
                     &row.name,
                     &row.update_time,
                     &row.r#type,
@@ -425,7 +434,7 @@ impl SystemDao {
                  VALUES ($1, $2, $3, $4) \
                  ON CONFLICT (system_id64, body_id, field_name) DO UPDATE SET \
                  updated_at = EXCLUDED.updated_at",
-                &[&row.system_id64.to_string(), &row.body_id.to_string(), &row.field_name, &row.updated_at],
+                &[&row.system_id64, &row.body_id, &row.field_name, &row.updated_at],
             ).or_raise(|| DaoError {
                 kind: DaoErrorKind::PostgresError,
                 message: "Failed to upsert body timestamp".to_string(),
@@ -441,11 +450,11 @@ impl SystemDao {
                  ON CONFLICT (system_id64, body_id, parent_order) DO UPDATE SET \
                  parent_type = EXCLUDED.parent_type, parent_body_id = EXCLUDED.parent_body_id",
                 &[
-                    &row.system_id64.to_string(),
-                    &row.body_id.to_string(),
+                    &row.system_id64,
+                    &row.body_id,
                     &row.parent_order,
                     &row.parent_type,
-                    &row.parent_body_id.to_string(),
+                    &row.parent_body_id,
                 ],
             ).or_raise(|| DaoError {
                 kind: DaoErrorKind::PostgresError,
@@ -471,8 +480,8 @@ impl SystemDao {
                  signal_counts = EXCLUDED.signal_counts, update_time = EXCLUDED.update_time, \
                  genuses = EXCLUDED.genuses",
                 &[
-                    &row.system_id64.to_string(),
-                    &row.body_id.to_string(),
+                    &row.system_id64,
+                    &row.body_id,
                     &signal_counts,
                     &row.update_time,
                     &row.genuses,
@@ -493,15 +502,15 @@ impl SystemDao {
                  type = EXCLUDED.type, mass = EXCLUDED.mass, inner_radius = EXCLUDED.inner_radius, \
                  outer_radius = EXCLUDED.outer_radius, id64 = EXCLUDED.id64",
                 &[
-                    &row.system_id64.to_string(),
-                    &row.body_id.to_string(),
+                    &row.system_id64,
+                    &row.body_id,
                     &row.kind,
                     &row.name,
                     &row.r#type,
                     &row.mass,
                     &row.inner_radius,
                     &row.outer_radius,
-                    &row.id64.map(|v| v.to_string()),
+                    &row.id64,
                 ],
             ).or_raise(|| DaoError {
                 kind: DaoErrorKind::PostgresError,
@@ -573,8 +582,8 @@ impl SystemDao {
                  landing_pad_medium = EXCLUDED.landing_pad_medium, landing_pad_small = EXCLUDED.landing_pad_small, \
                  carrier_docking_access = EXCLUDED.carrier_docking_access",
                 &[
-                    &row.system_id64.to_string(),
-                    &row.body_id.map(|v| v.to_string()),
+                    &row.system_id64,
+                    &row.body_id,
                     &row.name,
                     &row.market_id,
                     &row.update_time,
