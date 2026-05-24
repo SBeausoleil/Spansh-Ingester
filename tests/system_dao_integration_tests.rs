@@ -64,7 +64,7 @@ fn test_timestamp() -> UtcDateTime {
 
 /// Creates a minimal valid StarSystem with only required fields.
 fn create_minimal_system(id64: u64, name: &str) -> StarSystem {
-    StarSystem {
+    let mut system = StarSystem {
         id64,
         name: name.to_string(),
         coords: Coordinates {
@@ -81,19 +81,24 @@ fn create_minimal_system(id64: u64, name: &str) -> StarSystem {
         body_count: 1,
         date: test_timestamp(),
         bodies: vec![],
-        stations: None,
+        stations: vec![],
         controlling_faction: None,
-        factions: None,
+        factions: vec![],
         power_state: None,
-        power_conflict_progress: None,
-        powers: None,
+        power_conflict_progress: vec![],
+        powers: vec![],
         timestamps: None,
         controlling_power: None,
         power_state_control_progress: None,
         power_state_reinforcement: None,
         power_state_undermining: None,
         thargoid_war: None,
-    }
+    };
+
+    // Ensure all factions (including those from stations and controlling faction) are present
+    system.ensure_all_factions_present();
+
+    system
 }
 
 /// Creates a minimal valid Body.
@@ -124,7 +129,7 @@ fn create_minimal_body() -> Body {
         rotational_period: None,
         rotational_period_tidally_locked: None,
         axial_tilt: None,
-        parents: None,
+        parents: vec![],
         is_landable: None,
         gravity: None,
         earth_masses: None,
@@ -138,10 +143,10 @@ fn create_minimal_body() -> Body {
         materials: None,
         signals: None,
         reserve_level: None,
-        rings: None,
-        belts: None,
+        rings: vec![],
+        belts: vec![],
         timestamps: None,
-        stations: None,
+        stations: vec![],
     }
 }
 
@@ -153,9 +158,9 @@ fn create_minimal_faction(name: &str) -> Faction {
         allegiance: Some(Allegiance::Alliance),
         government: Some(Government::Democracy),
         influence: Some(Decimal::from_str_exact("0.5").unwrap()),
-        active_states: None,
-        pending_states: None,
-        recovering_states: None,
+        active_states: vec![],
+        pending_states: vec![],
+        recovering_states: vec![],
     }
 }
 
@@ -168,15 +173,15 @@ fn create_minimal_station() -> Station {
         real_name: None,
         carrier_name: None,
         controlling_faction: "Test Faction".to_string(),
-        controlling_faction_state: None,
+        controlling_faction_state: FactionState::None,
         distance_to_arrival: Some(Decimal::from_str_exact("500.0").unwrap()),
         primary_economy: Some(Economy::Industrial),
         secondary_economy: None,
         economies: None,
         allegiance: Some(Allegiance::Alliance),
         government: Some(Government::Democracy),
-        services: None,
-        r#type: Some(StationType::OrbisStarport),
+        services: vec![],
+        r#type: StationType::OrbisStarport,
         state: None,
         latitude: None,
         longitude: None,
@@ -237,10 +242,10 @@ fn test_insert_system_with_factions() {
     let mut dao = SystemDao::new(&config).expect("SystemDao creation failed");
 
     let mut system = create_minimal_system(system_id, "Test System 3");
-    system.factions = Some(vec![
+    system.factions = vec![
         create_minimal_faction("Test Faction 1"),
         create_minimal_faction("Test Faction 2"),
-    ]);
+    ];
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Insert with factions should succeed: {:?}", result);
@@ -257,6 +262,9 @@ fn test_insert_system_with_controlling_faction() {
 
     let mut system = create_minimal_system(system_id, "Test System 4");
     system.controlling_faction = Some(create_minimal_faction("Controlling Faction"));
+
+    // Ensure controlling faction is added to factions list
+    system.ensure_all_factions_present();
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Insert with controlling faction should succeed: {:?}", result);
@@ -276,10 +284,7 @@ fn test_insert_system_with_powers() {
     let mut dao = SystemDao::new(&config).expect("SystemDao creation failed");
 
     let mut system = create_minimal_system(system_id, "Test System 10");
-    system.powers = Some(vec![
-        Some(PowerName::AislingDuval),
-        Some(PowerName::ArchonDelaine),
-    ]);
+    system.powers = vec![Some(PowerName::AislingDuval), Some(PowerName::ArchonDelaine)];
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Insert with powers should succeed: {:?}", result);
@@ -295,12 +300,12 @@ fn test_insert_system_with_power_conflict_progress() {
     let mut dao = SystemDao::new(&config).expect("SystemDao creation failed");
 
     let mut system = create_minimal_system(system_id, "Test System 11");
-    system.power_conflict_progress = Some(vec![
+    system.power_conflict_progress = vec![
         PowerConflictProgressEntry {
             power: Some(PowerName::AislingDuval),
             progress: Decimal::from_str_exact("0.35").unwrap(),
         },
-    ]);
+    ];
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Insert with power conflict progress should succeed: {:?}", result);
@@ -361,11 +366,9 @@ fn test_insert_system_with_body_timestamps() {
 
     let mut system = create_minimal_system(system_id, "Test System 21");
     let mut body = create_minimal_body();
-    body.timestamps = Some({
-        let mut map = BTreeMap::new();
-        map.insert("meanAnomaly".to_string(), test_timestamp());
-        map
-    });
+    let mut map = BTreeMap::new();
+    map.insert("meanAnomaly".to_string(), test_timestamp());
+    body.timestamps = Some(map);
     system.bodies = vec![body];
 
     let result = dao.insert(&system);
@@ -383,7 +386,7 @@ fn test_insert_system_with_body_rings() {
 
     let mut system = create_minimal_system(system_id, "Test System 22");
     let mut body = create_minimal_body();
-    body.rings = Some(vec![
+    body.rings = vec![
         spansh_ingester::model::body::RingOrBelt {
             name: "Ring A".to_string(),
             r#type: RingType::Rocky,
@@ -393,7 +396,7 @@ fn test_insert_system_with_body_rings() {
             id64: Some(200_000_001),
             signals: None,
         },
-    ]);
+    ];
     system.bodies = vec![body];
 
     let result = dao.insert(&system);
@@ -415,8 +418,11 @@ fn test_insert_system_with_stations() {
 
     let mut system = create_minimal_system(system_id, "Test System 30");
     let mut body = create_minimal_body();
-    body.stations = Some(vec![create_minimal_station()]);
+    body.stations = vec![create_minimal_station()];
     system.bodies = vec![body];
+
+    // Ensure all factions (including station controlling factions) are present
+    system.ensure_all_factions_present();
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Insert with stations should succeed: {:?}", result);
@@ -445,21 +451,24 @@ fn test_insert_system_complex_scenario() {
         .collect();
 
     // Add factions
-    system.factions = Some(vec![
+    system.factions = vec![
         create_minimal_faction("Faction A"),
         create_minimal_faction("Faction B"),
-    ]);
+    ];
 
     // Add controlling faction
     system.controlling_faction = Some(create_minimal_faction("Control Faction"));
 
     // Add powers
-    system.powers = Some(vec![Some(PowerName::AislingDuval)]);
+    system.powers = vec![Some(PowerName::AislingDuval)];
 
     // Add power state info
     system.power_state = Some(PowerState::Stronghold);
     system.controlling_power = Some(PowerName::AislingDuval);
     system.power_state_control_progress = Some(Decimal::from_str_exact("0.6").unwrap());
+
+    // Ensure all factions are present
+    system.ensure_all_factions_present();
 
     let result = dao.insert(&system);
     assert!(result.is_ok(), "Complex system insert should succeed: {:?}", result);
@@ -498,9 +507,4 @@ fn test_system_dao_creation_invalid_credentials() {
         "SystemDao creation should fail with invalid credentials"
     );
 }
-
-
-
-
-
 

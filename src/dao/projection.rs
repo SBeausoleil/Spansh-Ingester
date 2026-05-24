@@ -4,16 +4,16 @@ use std::collections::{BTreeMap, HashSet};
 use exn::{Result, bail};
 
 use crate::dao::db::EliteId64;
-use crate::model::body::{Body, BodySignals, RingOrBelt};
 use crate::dao::db::{
-    BodyBeltRingRow, BodyBeltRingSignalRow, BodyParentRow, BodyRow, BodySignalRow, BodyTimestampRow,
-    FactionRow, FactionStateRow, PowerConflictProgressRow, StationMarketCommodityRow,
-    StationMarketRow, StationOutfittingModuleRow, StationOutfittingRow, StationRow,
-    StationShipyardRow, StationShipyardShipRow, SystemControllingFactionRow,
+    BodyBeltRingRow, BodyBeltRingSignalRow, BodyParentRow, BodyRow, BodySignalRow,
+    BodyTimestampRow, FactionRow, FactionStateRow, PowerConflictProgressRow,
+    StationMarketCommodityRow, StationMarketRow, StationOutfittingModuleRow, StationOutfittingRow,
+    StationRow, StationShipyardRow, StationShipyardShipRow, SystemControllingFactionRow,
     SystemControllingFactionStateRow, SystemPowerRow, SystemRow, ThargoidWarRow,
 };
+use crate::model::body::{Body, BodySignals, RingOrBelt};
 use crate::model::enums::{BeltRingKind, Economy, FactionStateBucket, PowerName};
-use crate::model::faction::Faction;
+use crate::model::faction::{Faction, FactionStateEntry};
 use crate::model::station::Station;
 use crate::model::system::{GalaxyDump, StarSystem};
 
@@ -172,7 +172,7 @@ impl Projector {
             name: system.name.clone(),
             coord_x: system.coords.x,
             coord_y: system.coords.y,
-            coord_z: system.coords.z,  
+            coord_z: system.coords.z,
             allegiance: system.allegiance.clone(),
             government: system.government.clone(),
             primary_economy: system.primary_economy.clone(),
@@ -195,17 +195,13 @@ impl Projector {
 
         for body in &system.bodies {
             self.project_body(system.id64, body)?;
-            if let Some(stations) = &body.stations {
-                for station in stations {
-                    self.project_station(system.id64, Some(body.body_id), station)?;
-                }
+            for station in &body.stations {
+                self.project_station(system.id64, Some(body.body_id), station)?;
             }
         }
 
-        if let Some(stations) = &system.stations {
-            for station in stations {
-                self.project_station(system.id64, None, station)?;
-            }
+        for station in &system.stations {
+            self.project_station(system.id64, None, station)?;
         }
 
         Ok(())
@@ -215,11 +211,9 @@ impl Projector {
     fn project_factions(&mut self, system: &StarSystem) {
         let mut existing_faction_names: HashSet<String> = HashSet::new();
 
-        if let Some(factions) = &system.factions {
-            for faction in factions {
-                existing_faction_names.insert(faction.name.clone());
-                self.project_faction(system.id64, faction);
-            }
+        for faction in &system.factions {
+            existing_faction_names.insert(faction.name.clone());
+            self.project_faction(system.id64, faction);
         }
 
         if let Some(controlling) = &system.controlling_faction {
@@ -257,19 +251,19 @@ impl Projector {
             system_id64,
             &faction.name,
             FactionStateBucket::Active,
-            faction.active_states.as_deref(),
+            &faction.active_states,
         );
         self.project_faction_bucket_states(
             system_id64,
             &faction.name,
             FactionStateBucket::Pending,
-            faction.pending_states.as_deref(),
+            &faction.pending_states,
         );
         self.project_faction_bucket_states(
             system_id64,
             &faction.name,
             FactionStateBucket::Recovering,
-            faction.recovering_states.as_deref(),
+            &faction.recovering_states,
         );
     }
 
@@ -279,19 +273,17 @@ impl Projector {
         system_id64: u64,
         faction_name: &str,
         bucket: FactionStateBucket,
-        states: Option<&[crate::model::faction::FactionStateEntry]>,
+        states: &Vec<FactionStateEntry>,
     ) {
-        if let Some(states) = states {
-            for entry in states {
-                if let Some(state) = entry.state.clone() {
-                    self.rows.faction_states.push(FactionStateRow {
-                        system_id64: EliteId64(system_id64),
-                        faction_name: faction_name.to_owned(),
-                        bucket: bucket.clone(),
-                        state,
-                        trend: entry.trend,
-                    });
-                }
+        for entry in states {
+            if let Some(state) = entry.state.clone() {
+                self.rows.faction_states.push(FactionStateRow {
+                    system_id64: EliteId64(system_id64),
+                    faction_name: faction_name.to_owned(),
+                    bucket: bucket.clone(),
+                    state,
+                    trend: entry.trend,
+                });
             }
         }
     }
@@ -301,17 +293,17 @@ impl Projector {
         self.project_controlling_bucket_states(
             system_id64,
             FactionStateBucket::Active,
-            faction.active_states.as_deref(),
+            &faction.active_states,
         );
         self.project_controlling_bucket_states(
             system_id64,
             FactionStateBucket::Pending,
-            faction.pending_states.as_deref(),
+            &faction.pending_states,
         );
         self.project_controlling_bucket_states(
             system_id64,
             FactionStateBucket::Recovering,
-            faction.recovering_states.as_deref(),
+            &faction.recovering_states,
         );
     }
 
@@ -320,20 +312,18 @@ impl Projector {
         &mut self,
         system_id64: u64,
         bucket: FactionStateBucket,
-        states: Option<&[crate::model::faction::FactionStateEntry]>,
+        states: &Vec<FactionStateEntry>,
     ) {
-        if let Some(states) = states {
-            for entry in states {
-                if let Some(state) = entry.state.clone() {
-                    self.rows
-                        .system_controlling_faction_states
-                        .push(SystemControllingFactionStateRow {
-                            system_id64: EliteId64(system_id64),
-                            bucket: bucket.clone(),
-                            state,
-                            trend: entry.trend,
-                        });
-                }
+        for entry in states {
+            if let Some(state) = entry.state.clone() {
+                self.rows.system_controlling_faction_states.push(
+                    SystemControllingFactionStateRow {
+                        system_id64: EliteId64(system_id64),
+                        bucket: bucket.clone(),
+                        state,
+                        trend: entry.trend,
+                    },
+                );
             }
         }
     }
@@ -342,20 +332,16 @@ impl Projector {
     fn project_system_power(&mut self, system: &StarSystem) -> Result<(), ProjectionError> {
         let mut power_set: HashSet<Option<PowerName>> = HashSet::new();
 
-        if let Some(powers) = &system.powers {
-            for power in powers {
-                power_set.insert(power.clone());
-            }
+        for power in &system.powers {
+            power_set.insert(power.clone());
         }
 
         if let Some(power) = &system.controlling_power {
             power_set.insert(Some(power.clone()));
         }
 
-        if let Some(progresses) = &system.power_conflict_progress {
-            for progress in progresses {
-                power_set.insert(progress.power.clone());
-            }
+        for progress in &system.power_conflict_progress {
+            power_set.insert(progress.power.clone());
         }
 
         for power in power_set {
@@ -367,18 +353,16 @@ impl Projector {
             });
         }
 
-        if let Some(progresses) = &system.power_conflict_progress {
-            for progress in progresses {
-                self.next_power_conflict_progress_id += 1;
-                self.rows
-                    .power_conflict_progresses
-                    .push(PowerConflictProgressRow {
-                        id: self.next_power_conflict_progress_id,
-                        system_id64: EliteId64(system.id64),
-                        power: progress.power.clone(),
-                        progress: progress.progress,
-                    });
-            }
+        for progress in &system.power_conflict_progress {
+            self.next_power_conflict_progress_id += 1;
+            self.rows
+                .power_conflict_progresses
+                .push(PowerConflictProgressRow {
+                    id: self.next_power_conflict_progress_id,
+                    system_id64: EliteId64(system.id64),
+                    power: progress.power.clone(),
+                    progress: progress.progress,
+                });
         }
 
         Ok(())
@@ -462,19 +446,17 @@ impl Projector {
             }
         }
 
-        if let Some(parents) = &body.parents {
-            let mut parent_order: usize = 0;
-            for parent_map in parents {
-                for (parent_type, parent_body_id) in parent_map {
-                    self.rows.body_parents.push(BodyParentRow {
-                        system_id64: EliteId64(system_id64),
-                        body_id: EliteId64(body.body_id),
-                        parent_order: to_i16("body.parent_order", parent_order)?,
-                        parent_type: parent_type.clone(),
-                        parent_body_id: EliteId64(*parent_body_id),
-                    });
-                    parent_order += 1;
-                }
+        let mut parent_order: usize = 0;
+        for parent_map in &body.parents {
+            for (parent_type, parent_body_id) in parent_map {
+                self.rows.body_parents.push(BodyParentRow {
+                    system_id64: EliteId64(system_id64),
+                    body_id: EliteId64(body.body_id),
+                    parent_order: to_i16("body.parent_order", parent_order)?,
+                    parent_type: parent_type.clone(),
+                    parent_body_id: EliteId64(*parent_body_id),
+                });
+                parent_order += 1;
             }
         }
 
@@ -484,39 +466,53 @@ impl Projector {
     }
 
     /// Projects a body-level signal row when any signal-related field is present.
-    fn project_body_signals(&mut self, system_id64: u64, body_id: u64, signals: Option<&BodySignals>) {
+    fn project_body_signals(
+        &mut self,
+        system_id64: u64,
+        body_id: u64,
+        signals: Option<&BodySignals>,
+    ) {
         if let Some(signals) = signals {
-            if signals.signals.is_some() || signals.update_time.is_some() || signals.genuses.is_some() {
+            if signals.signals.is_some()
+                || signals.update_time.is_some()
+                || !signals.genuses.is_empty()
+            {
                 self.rows.body_signals.push(BodySignalRow {
                     system_id64: EliteId64(system_id64),
                     body_id: EliteId64(body_id),
                     signal_counts: signals.signals.clone(),
                     update_time: signals.update_time.map(utc_to_primitive),
-                    genuses: signals.genuses.clone(),
+                    genuses: Some(signals.genuses.clone()),
                 });
             }
         }
     }
 
     /// Projects ring and belt rows (and nested ring signal rows).
-    fn project_rings_and_belts(&mut self, system_id64: u64, body: &Body) -> Result<(), ProjectionError> {
-        if let Some(rings) = &body.rings {
-            for ring in rings {
-                self.project_belt_ring(system_id64, body.body_id, BeltRingKind::Ring, ring);
-            }
+    fn project_rings_and_belts(
+        &mut self,
+        system_id64: u64,
+        body: &Body,
+    ) -> Result<(), ProjectionError> {
+        for ring in &body.rings {
+            self.project_belt_ring(system_id64, body.body_id, BeltRingKind::Ring, ring);
         }
 
-        if let Some(belts) = &body.belts {
-            for belt in belts {
-                self.project_belt_ring(system_id64, body.body_id, BeltRingKind::Belt, belt);
-            }
+        for belt in &body.belts {
+            self.project_belt_ring(system_id64, body.body_id, BeltRingKind::Belt, belt);
         }
 
         Ok(())
     }
 
     /// Projects one ring or belt and its optional signal payload.
-    fn project_belt_ring(&mut self, system_id64: u64, body_id: u64, kind: BeltRingKind, ring: &RingOrBelt) {
+    fn project_belt_ring(
+        &mut self,
+        system_id64: u64,
+        body_id: u64,
+        kind: BeltRingKind,
+        ring: &RingOrBelt,
+    ) {
         self.next_belt_ring_id += 1;
         let belt_ring_id = self.next_belt_ring_id;
 
@@ -534,11 +530,13 @@ impl Projector {
         });
 
         if let Some(signals) = &ring.signals {
-            self.rows.body_belt_ring_signals.push(BodyBeltRingSignalRow {
-                belt_ring_id,
-                signal_counts: signals.signals.clone(),
-                update_time: utc_to_primitive(signals.update_time),
-            });
+            self.rows
+                .body_belt_ring_signals
+                .push(BodyBeltRingSignalRow {
+                    belt_ring_id,
+                    signal_counts: signals.signals.clone(),
+                    update_time: utc_to_primitive(signals.update_time),
+                });
         }
     }
 
@@ -562,24 +560,37 @@ impl Projector {
             real_name: station.real_name.clone(),
             carrier_name: station.carrier_name.clone(),
             controlling_faction: Some(station.controlling_faction.clone()),
-            controlling_faction_state: station.controlling_faction_state.clone(),
+            controlling_faction_state: Some(station.controlling_faction_state.clone()),
             distance_to_arrival: station.distance_to_arrival,
             primary_economy: station.primary_economy.clone(),
             secondary_economy: station.secondary_economy.clone(),
-            economies: station
-                .economies
-                .as_ref()
-                .map(|m| m.iter().map(|(k, v)| (economy_label(k), *v)).collect::<BTreeMap<_, _>>()),
+            economies: station.economies.as_ref().map(|m| {
+                m.iter()
+                    .map(|(k, v)| (economy_label(k), *v))
+                    .collect::<BTreeMap<_, _>>()
+            }),
             allegiance: station.allegiance.clone(),
             government: station.government.clone(),
-            services: station.services.clone(),
-            r#type: station.r#type.clone(),
+            services: Some(station.services.clone()),
+            r#type: Some(station.r#type.clone()),
             state: station.state.clone(),
             latitude: station.latitude,
             longitude: station.longitude,
-            landing_pad_large: station.landing_pads.as_ref().map(|pads| pads.large).unwrap_or(0),
-            landing_pad_medium: station.landing_pads.as_ref().map(|pads| pads.medium).unwrap_or(0),
-            landing_pad_small: station.landing_pads.as_ref().map(|pads| pads.small).unwrap_or(0),
+            landing_pad_large: station
+                .landing_pads
+                .as_ref()
+                .map(|pads| pads.large)
+                .unwrap_or(0),
+            landing_pad_medium: station
+                .landing_pads
+                .as_ref()
+                .map(|pads| pads.medium)
+                .unwrap_or(0),
+            landing_pad_small: station
+                .landing_pads
+                .as_ref()
+                .map(|pads| pads.small)
+                .unwrap_or(0),
             carrier_docking_access: station.carrier_docking_access.clone(),
         });
 
@@ -617,13 +628,15 @@ impl Projector {
 
             for ship in &shipyard.ships {
                 self.next_shipyard_ship_id += 1;
-                self.rows.station_shipyard_ships.push(StationShipyardShipRow {
-                    id: self.next_shipyard_ship_id,
-                    station_id,
-                    name: ship.name.clone(),
-                    symbol: ship.symbol.clone(),
-                    ship_id: ship.ship_id,
-                });
+                self.rows
+                    .station_shipyard_ships
+                    .push(StationShipyardShipRow {
+                        id: self.next_shipyard_ship_id,
+                        station_id,
+                        name: ship.name.clone(),
+                        symbol: ship.symbol.clone(),
+                        ship_id: ship.ship_id,
+                    });
             }
         }
 
@@ -735,7 +748,11 @@ mod tests {
         let rows = project_star_system(&system).expect("single-system projection should succeed");
 
         assert_eq!(rows.systems.len(), 1, "one system row is expected");
-        assert_eq!(rows.systems[0].id64, EliteId64(100), "projected system id should match input");
+        assert_eq!(
+            rows.systems[0].id64,
+            EliteId64(100),
+            "projected system id should match input"
+        );
         assert_eq!(rows.system_powers.len(), 1, "one power row is expected");
     }
 
@@ -766,8 +783,3 @@ mod tests {
         );
     }
 }
-
-
-
-
-

@@ -453,8 +453,8 @@ create type elite.ring_type as enum (
 );
 
 create type elite.belt_ring_kind as enum (
-  'belt',
-  'ring'
+  'Belt',
+  'Ring'
 );
 
 create type elite.faction_state as enum (
@@ -482,9 +482,9 @@ create type elite.faction_state as enum (
 );
 
 create type elite.faction_state_bucket as enum (
-  'active',
-  'pending',
-  'recovering'
+  'Active',
+  'Pending',
+  'Recovering'
 );
 
 create type elite.power_name as enum (

@@ -25,10 +25,9 @@ impl std::fmt::Display for DaoError {
         match &self.failed_system {
             Some(system) => write!(
                 f,
-                "DAO error ({:?}): {} [system id64: {:?}]",
+                "DAO error ({:?}): for system {:#?}",
                 self.kind,
-                self.message,
-                system.id64
+                system
             ),
             None => write!(f, "DAO error ({:?}): {}", self.kind, self.message),
         }

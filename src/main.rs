@@ -39,16 +39,15 @@ fn run() -> Result<(), IngesterError> {
     let mut counter = 0;
     loop {
         match reader.next_system() {
-            Ok(Some(system)) => {
-                println!("System: {:?}\n", system);
-                dao.insert(&system).or_raise(|| IngesterError("Failed to insert system".to_string()))?;
-                counter += 1;
-                if counter == 5 {
-                    return Ok(());
+            Ok(Some(mut system)) => {
+                if filter::filter(&system) {
+                    continue;
                 }
+                filter::remove_uninteresting_data(&mut system);
+                dao.insert(&system).or_raise(|| IngesterError("Failed to insert system".to_string()))?;
             }
             Ok(None) => {
-                println!("Nothing to read");
+                println!("Nothing more to read");
                 return Ok(());
             }
             Err(e) => {

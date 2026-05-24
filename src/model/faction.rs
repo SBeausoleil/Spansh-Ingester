@@ -38,3 +38,21 @@ pub struct Faction {
     pub recovering_states: Vec<FactionStateEntry>,
 }
 
+impl Faction {
+    /// Creates a minimal faction entry with only a name and no additional attributes.
+    ///
+    /// This is used to represent station controlling factions that do not have
+    /// full faction data in the system's faction list.
+    pub fn minimal(name: String) -> Self {
+        Self {
+            name,
+            state: None,
+            allegiance: None,
+            government: None,
+            influence: None,
+            active_states: vec![],
+            pending_states: vec![],
+            recovering_states: vec![],
+        }
+    }
+}
