@@ -24,6 +24,20 @@ pub enum GalaxyReadError {
         /// Full JSON object payload for the failing system when known.
         raw_json: Option<String>,
     },
+    /// Listing the fragment directory failed.
+    FragmentDirectoryReadFailed(std::path::PathBuf),
+    /// A fragment file name did not match the expected
+    /// `items_<start>_to_<end>.json.gz` shape, or its integer indices were
+    /// not parseable as `u64`.
+    FragmentNameInvalid(String),
+    /// The checkpoint references a fragment file that is not present in the
+    /// configured fragment directory.
+    ResumeFragmentMissing {
+        /// Fragment file name recorded in the checkpoint.
+        fragment_name: String,
+        /// Directory that was searched.
+        directory: std::path::PathBuf,
+    },
 }
 
 impl core::fmt::Display for GalaxyReadError {
@@ -41,6 +55,23 @@ impl core::fmt::Display for GalaxyReadError {
                 } else {
                     write!(f, "failed to deserialize star system")
                 }
+            }
+            Self::FragmentDirectoryReadFailed(path) => {
+                write!(f, "failed to read fragment directory {path:?}")
+            }
+            Self::FragmentNameInvalid(name) => {
+                write!(
+                    f,
+                    "fragment file name {name:?} does not match expected pattern \
+                     items_<start>_to_<end>.json.gz"
+                )
+            }
+            Self::ResumeFragmentMissing { fragment_name, directory } => {
+                write!(
+                    f,
+                    "checkpoint references fragment {fragment_name:?} which is not present \
+                     in directory {directory:?}"
+                )
             }
         }
     }
@@ -335,6 +366,202 @@ fn deserialize_system_json(raw_json: String) -> Result<StarSystem, GalaxyReadErr
     })
 }
 
+/// Parses the `<start>` integer out of a fragment file name shaped like
+/// `items_<start>_to_<end>.json.gz`.
+///
+/// Used both to validate fragment names and to sort fragments numerically
+/// (lexicographic order would mis-rank `items_2_…` against `items_10_…`).
+pub fn fragment_index_from_name(file_name: &str) -> Result<u64, GalaxyReadError> {
+    // Strict shape check: must start with `items_`, end with `.json.gz`, and
+    // contain a `_to_` infix between two non-empty integer literals.
+    let stripped_prefix = file_name
+        .strip_prefix("items_")
+        .ok_or_else(|| GalaxyReadError::FragmentNameInvalid(file_name.to_string()))?;
+    let stripped_suffix = stripped_prefix
+        .strip_suffix(".json.gz")
+        .ok_or_else(|| GalaxyReadError::FragmentNameInvalid(file_name.to_string()))?;
+    let (start_str, end_str) = stripped_suffix
+        .split_once("_to_")
+        .ok_or_else(|| GalaxyReadError::FragmentNameInvalid(file_name.to_string()))?;
+
+    if start_str.is_empty() || end_str.is_empty() {
+        return Err(GalaxyReadError::FragmentNameInvalid(file_name.to_string()).raise());
+    }
+    // Ensure both halves are valid `u64`; the `end` value is not used for
+    // ordering but its validity guards against accidentally accepting names
+    // such as `items_1_to_foo.json.gz`.
+    let start: u64 = start_str
+        .parse::<u64>()
+        .or_raise(|| GalaxyReadError::FragmentNameInvalid(file_name.to_string()))?;
+    let _end: u64 = end_str
+        .parse::<u64>()
+        .or_raise(|| GalaxyReadError::FragmentNameInvalid(file_name.to_string()))?;
+    Ok(start)
+}
+
+/// Lists every `items_<start>_to_<end>.json.gz` file inside `directory`,
+/// sorted by ascending `<start>` index.
+///
+/// Files whose names do not match the fragment naming pattern are silently
+/// ignored so unrelated artifacts (READMEs, checksums, etc.) sharing the
+/// directory do not abort startup.
+pub fn list_fragments(
+    directory: &Path,
+) -> Result<Vec<std::path::PathBuf>, GalaxyReadError> {
+    let entries = std::fs::read_dir(directory)
+        .or_raise(|| GalaxyReadError::FragmentDirectoryReadFailed(directory.to_path_buf()))?;
+
+    let mut indexed: Vec<(u64, std::path::PathBuf)> = Vec::new();
+    for entry in entries {
+        let entry = entry.or_raise(|| {
+            GalaxyReadError::FragmentDirectoryReadFailed(directory.to_path_buf())
+        })?;
+        let path = entry.path();
+        let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        match fragment_index_from_name(file_name) {
+            Ok(index) => indexed.push((index, path)),
+            Err(_) => {
+                // Not a fragment file: skip without aborting.
+                continue;
+            }
+        }
+    }
+
+    indexed.sort_by_key(|(index, _)| *index);
+    Ok(indexed.into_iter().map(|(_, path)| path).collect())
+}
+
+/// Streams `StarSystem`s sequentially across every fragment file in a
+/// directory, delegating per-fragment work to [`GalaxyDumpStreamReader`].
+///
+/// Fragments are processed in ascending order of their `<start>` index. When
+/// the current fragment is exhausted, the next one is opened automatically
+/// and the caller-supplied `on_fragment_open` callback is invoked with the
+/// just-opened path, enabling per-fragment checkpoint persistence.
+///
+/// All deserialization errors raised by the underlying
+/// [`GalaxyDumpStreamReader`] (including the full failing JSON payload) are
+/// propagated unchanged.
+pub struct FragmentedGalaxyReader {
+    /// Fragment file paths to ingest, in processing order.
+    fragments: Vec<std::path::PathBuf>,
+    /// Index into `fragments` of the fragment currently being read.
+    cursor: usize,
+    /// Inner reader for the active fragment, lazily opened.
+    current: Option<GalaxyDumpStreamReader>,
+    /// Fired immediately after a new fragment has been opened, with its full path.
+    on_fragment_open: Box<dyn FnMut(&Path)>,
+}
+
+impl FragmentedGalaxyReader {
+    /// Creates a new directory-level reader.
+    ///
+    /// * `directory` is scanned via [`list_fragments`].
+    /// * `resume_from` is an optional fragment file name (not full path)
+    ///   recorded by a previous run; when present, fragments strictly before
+    ///   it (by numeric index) are skipped. The named fragment is reprocessed
+    ///   from its beginning — per-fragment granularity is intentional and
+    ///   safe because the DAO upserts on natural keys.
+    /// * `on_fragment_open` is invoked **after** each fragment is opened
+    ///   (including the first) so callers can persist progress.
+    ///
+    /// Returns an error if the directory cannot be listed, if `resume_from`
+    /// is provided but does not match any fragment present in `directory`,
+    /// or if `resume_from` itself is not a valid fragment name.
+    pub fn new(
+        directory: &Path,
+        resume_from: Option<&str>,
+        on_fragment_open: Box<dyn FnMut(&Path)>,
+    ) -> Result<Self, GalaxyReadError> {
+        let all_fragments = list_fragments(directory)?;
+
+        let fragments = match resume_from {
+            None => all_fragments,
+            Some(name) => {
+                let resume_index = fragment_index_from_name(name)?;
+                let starting_position = all_fragments
+                    .iter()
+                    .position(|path| {
+                        path.file_name()
+                            .and_then(|n| n.to_str())
+                            .map(|n| n == name)
+                            .unwrap_or(false)
+                    })
+                    .ok_or_else(|| GalaxyReadError::ResumeFragmentMissing {
+                        fragment_name: name.to_string(),
+                        directory: directory.to_path_buf(),
+                    })?;
+                // Defensive cross-check: the located file must agree with the
+                // numeric ordering used elsewhere.
+                debug_assert_eq!(
+                    fragment_index_from_name(
+                        all_fragments[starting_position]
+                            .file_name()
+                            .and_then(|n| n.to_str())
+                            .unwrap_or_default()
+                    )
+                    .ok(),
+                    Some(resume_index)
+                );
+                all_fragments.into_iter().skip(starting_position).collect()
+            }
+        };
+
+        Ok(Self {
+            fragments,
+            cursor: 0,
+            current: None,
+            on_fragment_open,
+        })
+    }
+
+    /// Returns the next `StarSystem` across all remaining fragments, or
+    /// `Ok(None)` once every fragment has been fully consumed.
+    ///
+    /// Inner errors — including
+    /// [`GalaxyReadError::DeserializeSystemFailed`] with its payload — are
+    /// propagated as-is. An unreadable fragment (failed open) aborts the
+    /// whole iteration so missing data cannot go unnoticed.
+    pub fn next_system(&mut self) -> Result<Option<StarSystem>, GalaxyReadError> {
+        loop {
+            if self.current.is_none() {
+                if self.cursor >= self.fragments.len() {
+                    return Ok(None);
+                }
+                let path = self.fragments[self.cursor].clone();
+                let reader = GalaxyDumpStreamReader::new(&path)?;
+                self.current = Some(reader);
+                (self.on_fragment_open)(&path);
+            }
+
+            // Unwrap is sound: branch above just populated `self.current`.
+            let inner = self.current.as_mut().expect("inner reader must be set");
+            match inner.next_system()? {
+                Some(system) => return Ok(Some(system)),
+                None => {
+                    // Current fragment exhausted: advance and loop to open
+                    // the next one on the following iteration.
+                    self.current = None;
+                    self.cursor += 1;
+                }
+            }
+        }
+    }
+
+    /// Returns the file name of the fragment currently being processed, if any.
+    ///
+    /// Useful for callers that want to record the *next* fragment in the
+    /// checkpoint at shutdown time.
+    pub fn current_fragment_name(&self) -> Option<&str> {
+        self.fragments
+            .get(self.cursor)
+            .and_then(|p| p.file_name())
+            .and_then(|n| n.to_str())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
@@ -346,6 +573,7 @@ mod tests {
     use std::io::Write;
 
     use super::GalaxyDumpStreamReader;
+    use super::{FragmentedGalaxyReader, fragment_index_from_name, list_fragments};
     use crate::model::system::GalaxyDump;
 
     /// Creates a unique temporary file path for test fixtures.
@@ -581,6 +809,172 @@ mod tests {
             streamed_ids, expected_ids,
             "sample.json.gz iterative parsing should preserve full system ordering and identity"
         );
+    }
+
+    /// Verifies that `fragment_index_from_name` accepts well-formed names and
+    /// rejects malformed ones.
+    #[test]
+    fn fragment_index_from_name_parses_and_validates() {
+        assert_eq!(fragment_index_from_name("items_0_to_1.json.gz").unwrap(), 0);
+        assert_eq!(fragment_index_from_name("items_42_to_43.json.gz").unwrap(), 42);
+        assert_eq!(fragment_index_from_name("items_1000_to_1001.json.gz").unwrap(), 1000);
+
+        for bad in [
+            "system_1_to_2.json.gz",          // wrong prefix
+            "items_1_to_2.json",              // wrong suffix
+            "items_to_2.json.gz",             // missing start
+            "items_1_to_.json.gz",            // missing end
+            "items_a_to_2.json.gz",           // non-numeric start
+            "items_1_to_b.json.gz",           // non-numeric end
+            "items_-1_to_2.json.gz",          // negative start not allowed
+        ] {
+            assert!(
+                fragment_index_from_name(bad).is_err(),
+                "expected {bad:?} to be rejected"
+            );
+        }
+    }
+
+    /// Verifies that `list_fragments` sorts numerically (not lexicographically)
+    /// and skips unrelated files in the directory.
+    #[test]
+    fn list_fragments_sorts_numerically_and_skips_unrelated_files() {
+        let dir = std::env::temp_dir().join(format!(
+            "spansh_ingester_fragments_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+
+        for name in [
+            "items_10_to_11.json.gz",
+            "items_2_to_3.json.gz",
+            "items_100_to_101.json.gz",
+            "README.md",                // ignored
+            "items_bad.json.gz",        // ignored (malformed)
+        ] {
+            std::fs::write(dir.join(name), b"placeholder").unwrap();
+        }
+
+        let result = list_fragments(&dir).expect("listing should succeed");
+        let names: Vec<String> = result
+            .iter()
+            .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(
+            names,
+            vec![
+                "items_2_to_3.json.gz".to_string(),
+                "items_10_to_11.json.gz".to_string(),
+                "items_100_to_101.json.gz".to_string(),
+            ]
+        );
+
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// Verifies that the `FragmentedGalaxyReader` concatenates systems from
+    /// multiple fragments in numeric order, invokes its open callback for
+    /// every fragment, and honors a `resume_from` hint by skipping earlier
+    /// fragments.
+    #[test]
+    fn fragmented_reader_iterates_in_order_and_supports_resume() {
+        let dir = std::env::temp_dir().join(format!(
+            "spansh_ingester_frag_reader_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+
+        // Use intentionally-non-lexicographic indices to assert numeric sort.
+        let fragment_payloads: &[(&str, &[u64])] = &[
+            ("items_2_to_3.json.gz", &[2, 3]),
+            ("items_10_to_11.json.gz", &[10, 11]),
+            ("items_100_to_101.json.gz", &[100, 101]),
+        ];
+        for (name, ids) in fragment_payloads {
+            let mut body = String::new();
+            for id in *ids {
+                body.push_str(&format!(
+                    "{{\"id64\":{id},\"name\":\"S{id}\",\"coords\":{{\"x\":0.0,\"y\":0.0,\"z\":0.0}},\"date\":\"2026-01-01 00:00:00+00\",\"bodies\":[]}}\n"
+                ));
+            }
+            write_gzip_fixture(&dir.join(name), &body);
+        }
+
+        // First pass: full iteration captures every system and every callback.
+        let opened: std::rc::Rc<std::cell::RefCell<Vec<String>>> =
+            std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let opened_cb = std::rc::Rc::clone(&opened);
+        let mut reader = FragmentedGalaxyReader::new(
+            &dir,
+            None,
+            Box::new(move |path| {
+                opened_cb.borrow_mut().push(
+                    path.file_name().unwrap().to_string_lossy().into_owned(),
+                );
+            }),
+        )
+        .expect("reader construction should succeed");
+
+        let mut ids: Vec<u64> = Vec::new();
+        while let Some(system) = reader.next_system().expect("iteration should succeed") {
+            ids.push(system.id64);
+        }
+        assert_eq!(ids, vec![2_u64, 3, 10, 11, 100, 101]);
+        assert_eq!(
+            *opened.borrow(),
+            vec![
+                "items_2_to_3.json.gz".to_string(),
+                "items_10_to_11.json.gz".to_string(),
+                "items_100_to_101.json.gz".to_string(),
+            ]
+        );
+
+        // Second pass: resume from the middle fragment.
+        let opened2: std::rc::Rc<std::cell::RefCell<Vec<String>>> =
+            std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let opened2_cb = std::rc::Rc::clone(&opened2);
+        let mut resumed = FragmentedGalaxyReader::new(
+            &dir,
+            Some("items_10_to_11.json.gz"),
+            Box::new(move |path| {
+                opened2_cb.borrow_mut().push(
+                    path.file_name().unwrap().to_string_lossy().into_owned(),
+                );
+            }),
+        )
+        .expect("resumed reader construction should succeed");
+        let mut resumed_ids: Vec<u64> = Vec::new();
+        while let Some(system) =
+            resumed.next_system().expect("resumed iteration should succeed")
+        {
+            resumed_ids.push(system.id64);
+        }
+        assert_eq!(resumed_ids, vec![10_u64, 11, 100, 101]);
+        assert_eq!(
+            *opened2.borrow(),
+            vec![
+                "items_10_to_11.json.gz".to_string(),
+                "items_100_to_101.json.gz".to_string(),
+            ]
+        );
+
+        // Resuming from an unknown fragment must error.
+        let unknown = FragmentedGalaxyReader::new(
+            &dir,
+            Some("items_999_to_1000.json.gz"),
+            Box::new(|_| {}),
+        );
+        assert!(unknown.is_err(), "missing resume fragment must abort");
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 }
 

@@ -8,4 +8,5 @@ pub mod model;
 pub mod dao;
 pub mod ingester_conf;
 pub mod parser;
+pub mod checkpoint;
 

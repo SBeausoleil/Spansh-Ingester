@@ -52,10 +52,12 @@ mod tests {
     #[test]
     fn given_too_far_y_when_check_too_far_then_true() {
         let coords = Coordinates { x: 1.0, y: 500.0, z: 1.0 };
+        assert!(check_too_far(&coords));
     }
 
     #[test]
     fn given_too_far_z_when_check_too_far_then_true() {
         let coords = Coordinates { x: 1.0, y: 1.0, z: 500.0 };
+        assert!(check_too_far(&coords));
     }
 }

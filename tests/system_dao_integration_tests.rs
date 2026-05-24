@@ -26,6 +26,7 @@ use spansh_ingester::model::enums::*;
 fn get_test_config() -> IngesterConfig {
     IngesterConfig {
         galaxy_dump_path: Default::default(),
+        checkpoint_path: Default::default(),
         db_host: "localhost".to_string(),
         db_user: std::env::var("postgres_elite_user")
             .expect("postgres_elite_user env var required"),
@@ -494,6 +495,7 @@ fn test_system_dao_creation() {
 fn test_system_dao_creation_invalid_credentials() {
     let config = IngesterConfig {
         galaxy_dump_path: Default::default(),
+        checkpoint_path: Default::default(),
         db_host: "localhost".to_string(),
         db_user: "invalid_user".to_string(),
         db_password: "invalid_password".to_string(),
