@@ -3,6 +3,8 @@ name = "spansh_ingester"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+
 [dependencies]
 exn = "0.3.1"
 spansh_ingester_macros = { path = "spansh_ingester_macros" }
@@ -10,7 +12,7 @@ spansh_ingester_macros = { path = "spansh_ingester_macros" }
 # JSON parsing
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.150"
-rust_decimal = { version = "1.42.0", features = ["serde"] }
+rust_decimal = { version = "1.42.0", features = ["serde", "db-postgres"] }
 flate2 = "1.1.9"
 
 # Database interactions

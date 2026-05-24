@@ -1,11 +1,7 @@
-use crate::ingester_conf::IngesterConfig;
+use spansh_ingester::ingester_conf::IngesterConfig;
 use exn::{Result, ResultExt};
-use crate::dao::system_dao::SystemDao;
-
-mod parser;
-mod ingester_conf;
-mod model;
-pub mod dao;
+use spansh_ingester::dao::system_dao::SystemDao;
+use spansh_ingester::parser;
 
 fn main() {
     if let Err(e) = run() {
@@ -37,7 +33,7 @@ fn run() -> Result<(), IngesterError> {
 
     let mut dao = SystemDao::new(&config)
         .or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
-    
+
     let mut counter = 0;
     loop {
         match reader.next_system() {
