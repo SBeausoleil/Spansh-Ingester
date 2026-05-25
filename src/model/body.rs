@@ -4,8 +4,8 @@ use serde::{Deserialize, Serialize};
 use time::UtcDateTime;
 
 use crate::model::enums::{
-    AtmosphereType, BodyParentType, BodySubType, BodyType, CodexGenus, Luminosity, ReserveLevel,
-    RingType, SpectralClass, TerraformingState, VolcanismType,
+    AtmosphereType, BodyParentType, BodySubType, BodyType, CodexGenus, ReserveLevel,
+    RingType, TerraformingState, VolcanismType,
 };
 use crate::model::Numeric;
 use crate::model::station::Station;
@@ -112,9 +112,9 @@ pub struct Body {
     #[serde(default, deserialize_with = "crate::model::deserialize_u64_or_zero")]
     pub age: u64,
     /// Spectral class value constrained by the database domain.
-    pub spectral_class: Option<SpectralClass>,
+    pub spectral_class: Option<String>,
     /// Luminosity class.
-    pub luminosity: Option<Luminosity>,
+    pub luminosity: Option<String>,
     /// Absolute magnitude.
     pub absolute_magnitude: Option<Numeric>,
     /// Mass ratio relative to Sol.

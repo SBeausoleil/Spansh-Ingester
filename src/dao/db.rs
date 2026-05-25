@@ -5,8 +5,8 @@ use time::PrimitiveDateTime;
 
 use crate::model::enums::{
     Allegiance, AtmosphereType, BeltRingKind, BodyParentType, BodySubType, BodyType, CodexGenus,
-    CommodityCategory, Economy, FactionState, FactionStateBucket, Government, Luminosity,
-    PowerName, PowerState, ReserveLevel, RingType, Security, SpectralClass, StationService,
+    CommodityCategory, Economy, FactionState, FactionStateBucket, Government,
+    PowerName, PowerState, ReserveLevel, RingType, Security, StationService,
     StationState, StationType, TerraformingState, ThargoidState, VolcanismType,
 };
 use crate::model::Numeric;
@@ -86,8 +86,8 @@ pub struct BodyRow {
     pub distance_to_arrival: Option<Numeric>,
     pub main_star: Option<bool>,
     pub age: u32,
-    pub spectral_class: Option<SpectralClass>,
-    pub luminosity: Option<Luminosity>,
+    pub spectral_class: Option<String>,
+    pub luminosity: Option<String>,
     pub absolute_magnitude: Option<Numeric>,
     pub solar_masses: Option<Numeric>,
     pub solar_radius: Option<Numeric>,

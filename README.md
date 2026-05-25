@@ -21,3 +21,10 @@ should be careful to stream each item of the JSON array within the input file in
 memory. This is especially important for the Python utilities, which are not designed to handle large data sets in
 memory. The Rust ingester is designed to handle streaming data efficiently, but it is still important to be mindful of
 memory usage when processing large files.
+
+## Deviation from the official Spansh schema
+
+The `body_parent_type` has an additional value of 'Ring', as it appears in the Spansh dumps even though it is not listed
+in its schema. Furthermore, `Luminosity` and `SpectralClass` are simplified to Strings instead of enums, as the Spansh
+dumps contain a wide variety of values for these fields that do not conform to it's declared strict set of enums. 
+This allows for more flexibility in handling the data without losing any information.
