@@ -22,6 +22,20 @@ memory. This is especially important for the Python utilities, which are not des
 memory. The Rust ingester is designed to handle streaming data efficiently, but it is still important to be mindful of
 memory usage when processing large files.
 
+## CLI modes
+
+- Ingestion mode:
+  - `cargo run -- [DUMP_PATH]`
+  - `cargo run -- ingest [DUMP_PATH]`
+- Fragmentation mode:
+  - `cargo run -- fragment <DUMP_PATH> <ITEMS_PER_FRAGMENT>`
+  - `cargo run -- fragment --dump-path <DUMP_PATH> <ITEMS_PER_FRAGMENT>`
+
+Fragmentation mode splits a gzip-compressed JSON file containing a top-level array into
+`items_<start>_to_<end>.json.gz` files inside a recreated `fragments/` directory next to
+the source file. It operates on raw JSON element bytes and does not deserialize elements into
+the Rust domain model.
+
 ## Deviation from the official Spansh schema
 
 The `body_parent_type` has an additional value of 'Ring', as it appears in the Spansh dumps even though it is not listed

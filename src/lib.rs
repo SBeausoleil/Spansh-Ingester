@@ -6,6 +6,7 @@
 // Re-export public modules for use by integration tests and external consumers
 pub mod model;
 pub mod dao;
+pub mod fragmenter;
 pub mod ingester_conf;
 pub mod parser;
 pub mod checkpoint;

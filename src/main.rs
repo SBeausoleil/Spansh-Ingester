@@ -1,45 +1,72 @@
 mod filter;
 
+use core::error::Error;
 use exn::{ErrorExt, Result, ResultExt};
 use log::{error, info};
 use simple_logger::SimpleLogger;
 use spansh_ingester::checkpoint::{self, Checkpoint};
 use spansh_ingester::dao::system_dao::SystemDao;
+use spansh_ingester::fragmenter;
 use spansh_ingester::ingester_conf::IngesterConfig;
 use spansh_ingester::parser;
 
+use std::path::Path;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-/// Parses the optional dump-path override from `std::env::args`.
+/// Sentinel payload used to exit cleanly after printing usage text.
+const HELP_REQUESTED_SENTINEL: &str = "__help_requested__";
+
+/// The supported top-level execution modes.
+#[derive(Debug)]
+enum ProgramMode {
+    /// Run the existing database ingestion pipeline.
+    Ingest {
+        /// Optional override for the fragment directory to ingest from.
+        dump_path_override: Option<PathBuf>,
+    },
+    /// Split one gzip-compressed JSON array into fragment files.
+    Fragment {
+        /// Path to the source `.json.gz` file to split.
+        source_path: PathBuf,
+        /// Maximum number of top-level array elements per fragment.
+        items_per_fragment: usize,
+    },
+}
+
+/// Parses all CLI arguments and returns the selected execution mode.
+fn parse_program_mode_from_args() -> Result<ProgramMode, IngesterError> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+
+    match args.first().map(String::as_str) {
+        Some("--help") | Some("-h") | Some("help") => {
+            print_usage();
+            Err(help_requested_error())
+        }
+        Some("fragment") => parse_fragment_mode_from_args(&args[1..]),
+        Some("ingest") => parse_ingest_mode_from_args(&args[1..]),
+        _ => parse_ingest_mode_from_args(&args),
+    }
+}
+
+/// Parses the argument tail shared by ingest and fragment modes.
 ///
-/// Supported forms (first match wins):
+/// Supported forms are:
 /// * `--dump-path <PATH>` / `--dump-path=<PATH>`
 /// * `-d <PATH>` / `-d=<PATH>`
-/// * a single bare positional argument (interpreted as the dump path)
-///
-/// `--help` / `-h` print a short usage message to stdout and signal the
-/// caller to exit cleanly via `Ok(None)` + a sentinel handled in `main`.
-/// Returns `Ok(None)` when no override was provided and `Err(_)` when the
-/// arguments cannot be interpreted.
-fn parse_dump_path_override_from_args() -> Result<Option<PathBuf>, IngesterError> {
-    let mut args = std::env::args();
-    // Skip the binary name; on some platforms this can be missing, so a
-    // default of "spansh_ingester" is used to keep error messages stable.
-    let _bin = args.next().unwrap_or_else(|| "spansh_ingester".to_string());
-
-    let mut positional: Option<PathBuf> = None;
+/// * one or more bare positional arguments
+fn parse_dump_path_and_positionals(
+    arguments: &[String],
+) -> Result<(Option<PathBuf>, Vec<String>), IngesterError> {
+    let mut positional: Vec<String> = Vec::new();
     let mut flagged: Option<PathBuf> = None;
+    let mut index: usize = 0;
 
-    while let Some(arg) = args.next() {
+    while index < arguments.len() {
+        let arg = &arguments[index];
         match arg.as_str() {
-            "--help" | "-h" => {
-                print_usage();
-                // Sentinel: empty path means "help was requested, exit cleanly".
-                return Err(IngesterError("__help_requested__".to_string()).raise());
-            }
             "--dump-path" | "-d" => {
-                let value = args.next().ok_or_else(|| {
+                let value = arguments.get(index + 1).ok_or_else(|| {
                     IngesterError(format!("Missing value for {arg} argument")).raise()
                 })?;
                 if flagged.is_some() {
@@ -49,6 +76,7 @@ fn parse_dump_path_override_from_args() -> Result<Option<PathBuf>, IngesterError
                     .raise());
                 }
                 flagged = Some(PathBuf::from(value));
+                index += 2;
             }
             other if other.starts_with("--dump-path=") => {
                 let value = &other["--dump-path=".len()..];
@@ -59,47 +87,156 @@ fn parse_dump_path_override_from_args() -> Result<Option<PathBuf>, IngesterError
                     .raise());
                 }
                 flagged = Some(PathBuf::from(value));
+                index += 1;
             }
             other if other.starts_with("-d=") => {
                 let value = &other["-d=".len()..];
                 if flagged.is_some() {
-                    return Err(
-                        IngesterError("-d specified more than once".to_string()).raise(),
-                    );
+                    return Err(IngesterError("-d specified more than once".to_string()).raise());
                 }
                 flagged = Some(PathBuf::from(value));
+                index += 1;
+            }
+            "--help" | "-h" => {
+                return Err(IngesterError(
+                    "Help flags must appear before the selected execution mode arguments".to_string(),
+                )
+                .raise());
             }
             other if other.starts_with('-') => {
                 return Err(IngesterError(format!("Unknown argument: {other}")).raise());
             }
             other => {
-                if positional.is_some() {
-                    return Err(IngesterError(format!(
-                        "Unexpected extra positional argument: {other}"
-                    ))
-                    .raise());
-                }
-                positional = Some(PathBuf::from(other));
+                positional.push(other.to_string());
+                index += 1;
             }
         }
     }
 
-    // Flagged form wins over the positional shorthand so explicit intent is
-    // never silently overridden by a stray trailing argument.
-    Ok(flagged.or(positional))
+    Ok((flagged, positional))
+}
+
+/// Parses arguments for the ingestion mode.
+fn parse_ingest_mode_from_args(arguments: &[String]) -> Result<ProgramMode, IngesterError> {
+    if arguments.iter().any(|arg| arg == "--help" || arg == "-h") {
+        print_usage();
+        return Err(help_requested_error());
+    }
+
+    let (flagged, positional) = parse_dump_path_and_positionals(arguments)?;
+    if positional.len() > 1 {
+        return Err(IngesterError(format!(
+            "Unexpected extra positional argument: {}",
+            positional[1]
+        ))
+        .raise());
+    }
+
+    Ok(ProgramMode::Ingest {
+        dump_path_override: flagged.or_else(|| positional.first().map(PathBuf::from)),
+    })
+}
+
+/// Parses arguments for the fragmentation mode.
+fn parse_fragment_mode_from_args(arguments: &[String]) -> Result<ProgramMode, IngesterError> {
+    if arguments.iter().any(|arg| arg == "--help" || arg == "-h") {
+        print_fragment_usage();
+        return Err(help_requested_error());
+    }
+
+    let (flagged, positional) = parse_dump_path_and_positionals(arguments)?;
+    let (source_path, items_per_fragment_arg) = match flagged {
+        Some(path) => {
+            if positional.len() != 1 {
+                return Err(IngesterError(
+                    "Fragmentation mode requires exactly one ITEMS_PER_FRAGMENT positional argument when --dump-path/-d is used".to_string(),
+                )
+                .raise());
+            }
+            (path, positional[0].as_str())
+        }
+        None => {
+            if positional.len() != 2 {
+                return Err(IngesterError(
+                    "Fragmentation mode requires DUMP_PATH and ITEMS_PER_FRAGMENT positional arguments".to_string(),
+                )
+                .raise());
+            }
+            (PathBuf::from(&positional[0]), positional[1].as_str())
+        }
+    };
+
+    let items_per_fragment = parse_items_per_fragment(items_per_fragment_arg)?;
+    Ok(ProgramMode::Fragment {
+        source_path,
+        items_per_fragment,
+    })
+}
+
+/// Parses the fragment size argument and validates that it is strictly positive.
+fn parse_items_per_fragment(raw_value: &str) -> Result<usize, IngesterError> {
+    let value = raw_value.parse::<usize>().map_err(|_| {
+        IngesterError(format!(
+            "ITEMS_PER_FRAGMENT must be a positive integer, got {raw_value:?}"
+        ))
+        .raise()
+    })?;
+
+    if value == 0 {
+        return Err(IngesterError(
+            "ITEMS_PER_FRAGMENT must be greater than 0".to_string(),
+        )
+        .raise());
+    }
+
+    Ok(value)
+}
+
+/// Builds the sentinel error used after printing usage text.
+fn help_requested_error() -> exn::Exn<IngesterError> {
+    IngesterError(HELP_REQUESTED_SENTINEL.to_string()).raise()
 }
 
 /// Prints CLI usage to stdout.
 fn print_usage() {
     println!(
-        "Usage: spansh_ingester [OPTIONS] [DUMP_PATH]\n\
+        "Usage:\n\
+         \
+           spansh_ingester [OPTIONS] [DUMP_PATH]\n\
+           spansh_ingester ingest [OPTIONS] [DUMP_PATH]\n\
+           spansh_ingester fragment [OPTIONS] <DUMP_PATH> <ITEMS_PER_FRAGMENT>\n\
          \n\
-         Arguments:\n  \
+         Ingestion mode:\n  \
            [DUMP_PATH]            Optional path to the directory containing\n  \
                                   items_<start>_to_<end>.json.gz fragments.\n\
          \n\
+         Fragmentation mode:\n  \
+           <DUMP_PATH>            Path to the source .json.gz file that contains\n  \
+                                  a top-level JSON array to split.\n  \
+           <ITEMS_PER_FRAGMENT>   Maximum number of array elements per output\n  \
+                                  fragment file.\n\
+         \n\
          Options:\n  \
-           -d, --dump-path <PATH> Same as the positional DUMP_PATH argument.\n  \
+           -d, --dump-path <PATH> Supplies DUMP_PATH as an option instead of a\n  \
+                                  positional argument. In fragment mode this\n  \
+                                  leaves only ITEMS_PER_FRAGMENT positional.\n  \
+           -h, --help             Print this help message and exit."
+    );
+}
+
+/// Prints the dedicated fragmentation-mode usage summary to stdout.
+fn print_fragment_usage() {
+    println!(
+        "Usage:\n\
+         \
+           spansh_ingester fragment [OPTIONS] <DUMP_PATH> <ITEMS_PER_FRAGMENT>\n\
+         \n\
+         Examples:\n  \
+           spansh_ingester fragment C:/data/galaxy.json.gz 5000\n  \
+           spansh_ingester fragment --dump-path ~/spansh_data/galaxy.json.gz 5000\n\
+         \n\
+         Options:\n  \
+           -d, --dump-path <PATH> Supplies the source .json.gz path.\n  \
            -h, --help             Print this help message and exit."
     );
 }
@@ -116,7 +253,7 @@ fn main() {
     if let Err(e) = run() {
         // `--help` is reported through the error channel using a sentinel so
         // CLI parsing can stay inside `run`'s `Result`-based flow.
-        if e.0 == "__help_requested__" {
+        if e.0 == HELP_REQUESTED_SENTINEL {
             return;
         }
         error!("Fatal: {e:#?}");
@@ -131,14 +268,23 @@ impl std::fmt::Display for IngesterError {
         write!(f, "Ingester error: {}", self.0)
     }
 }
-impl std::error::Error for IngesterError {}
+impl Error for IngesterError {}
 
+/// Dispatches to the selected execution mode.
 fn run() -> Result<(), IngesterError> {
+    match parse_program_mode_from_args()? {
+        ProgramMode::Ingest { dump_path_override } => ingest_dump(dump_path_override),
+        ProgramMode::Fragment {
+            source_path,
+            items_per_fragment,
+        } => fragment_dump(source_path, items_per_fragment),
+    }
+}
+
+/// Runs the existing ingestion pipeline.
+fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError> {
     info!("Starting ingestion");
 
-    // Parse CLI overrides before touching anything else so `--help` and bad
-    // arguments fail fast without performing any I/O.
-    let dump_path_override = parse_dump_path_override_from_args()?;
     if let Some(path) = &dump_path_override {
         info!("Overriding default galaxy dump path with {:?}", path);
     }
@@ -175,7 +321,7 @@ fn run() -> Result<(), IngesterError> {
     // closure and post-loop completion logic can share it without unsafe.
     let checkpoint_path = Rc::new(config.checkpoint_path.clone());
     let checkpoint_path_for_cb = Rc::clone(&checkpoint_path);
-    let on_fragment_open = Box::new(move |path: &std::path::Path| {
+    let on_fragment_open = Box::new(move |path: &Path| {
         let fragment_name = path
             .file_name()
             .and_then(|n| n.to_str())
@@ -254,3 +400,27 @@ fn run() -> Result<(), IngesterError> {
         }
     }
 }
+
+/// Runs fragmentation mode and exits without touching ingestion-specific state.
+fn fragment_dump(source_path: PathBuf, items_per_fragment: usize) -> Result<(), IngesterError> {
+    info!(
+        "Starting fragmentation of {:?} with {} item(s) per fragment",
+        source_path, items_per_fragment
+    );
+
+    let fragment_count = fragmenter::fragment_file(&source_path, items_per_fragment).map_err(|error| {
+        IngesterError(format!(
+            "Failed to fragment source file {:?}: {}",
+            source_path, error
+        ))
+        .raise()
+    })?;
+
+    let output_dir = source_path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join("fragments");
+    info!("Created {fragment_count} fragment(s) in {:?}", output_dir);
+    Ok(())
+}
+
