@@ -292,8 +292,7 @@ fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError>
     let config = IngesterConfig::initialize(dump_path_override)
         .or_raise(|| IngesterError("Failed to initialize the configuration".to_string()))?;
 
-    // Load any previously persisted checkpoint so ingestion resumes near the
-    // last fragment that was being processed. Missing checkpoint = first run.
+    // Load any previously persisted checkpoint. If none exists, the reader will start from the beginning.
     let existing_checkpoint = checkpoint::load(&config.checkpoint_path).or_raise(|| {
         IngesterError(format!(
             "Failed to load checkpoint at {:?}",
@@ -316,9 +315,6 @@ fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError>
         .as_ref()
         .and_then(|cp| cp.next_fragment.clone());
 
-    // The callback below mutates the checkpoint file every time the reader
-    // opens a new fragment. We wrap the path in `Rc<RefCell<_>>` so both the
-    // closure and post-loop completion logic can share it without unsafe.
     let checkpoint_path = Rc::new(config.checkpoint_path.clone());
     let checkpoint_path_for_cb = Rc::clone(&checkpoint_path);
     let on_fragment_open = Box::new(move |path: &Path| {
@@ -333,9 +329,6 @@ fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError>
             completed: false,
         };
         if let Err(e) = checkpoint::save_atomic(&checkpoint_path_for_cb, &cp) {
-            // Checkpoint persistence failures are logged but must not abort
-            // ingestion: the program can keep ingesting; worst-case the next
-            // restart redoes more work than strictly necessary.
             error!(
                 "Failed to persist checkpoint for fragment {fragment_name}: {e:#?}"
             );
@@ -354,8 +347,8 @@ fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError>
         ))
     })?;
 
-    let mut dao =
-        SystemDao::new(&config).or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
+    let mut dao = SystemDao::new(&config)
+        .or_raise(|| IngesterError("Failed to create DAO".to_string()))?;
 
     let mut read_counter: u64 = 0;
     let mut write_counter: u64 = 0;
@@ -366,9 +359,9 @@ fn ingest_dump(dump_path_override: Option<PathBuf>) -> Result<(), IngesterError>
         {
             Some(mut system) => {
                 read_counter += 1;
-                if !filter::accept(&system) {
+                /*if !filter::accept(&system) { TODO REENABLE
                     continue;
-                }
+                }*/
                 filter::remove_uninteresting_data(&mut system);
                 dao.insert(&system)
                     .or_raise(|| IngesterError("Failed to insert system".to_string()))?;

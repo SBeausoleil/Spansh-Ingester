@@ -3,6 +3,17 @@ name = "spansh_ingester"
 version = "0.1.0"
 edition = "2024"
 
+[profile.dev]
+debug-assertions = false
+overflow-checks = false
+#lto = true
+codegen-units = 128
+
+[profile.release]
+#debug = true
+#strip = "none"
+lto = true
+
 [lib]
 
 [dependencies]

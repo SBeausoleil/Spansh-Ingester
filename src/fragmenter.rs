@@ -434,13 +434,14 @@ fn write_fragment(
     items: &[Vec<u8>],
 ) -> Result<PathBuf, FragmentError> {
     let file_name = format!("items_{start_index}_to_{end_index}.json.gz");
-    let fragment_path = output_dir.join(file_name);
+    let fragment_path = output_dir.join(&file_name);
 
     let file = fs::File::create(&fragment_path)
         .or_raise(|| FragmentError::OutputFileCreateFailed(fragment_path.clone()))?;
     let writer = BufWriter::new(file);
     let mut encoder = GzEncoder::new(writer, Compression::default());
 
+    info!("Writing {}...", &file_name);
     encoder
         .write_all(b"[")
         .or_raise(|| FragmentError::OutputWriteFailed(fragment_path.clone()))?;
@@ -460,7 +461,7 @@ fn write_fragment(
     encoder
         .finish()
         .or_raise(|| FragmentError::OutputWriteFailed(fragment_path.clone()))?;
-
+    info!("Finished writing {}.", file_name);
     Ok(fragment_path)
 }
 

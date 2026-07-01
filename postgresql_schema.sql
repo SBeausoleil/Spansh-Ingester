@@ -1,6 +1,8 @@
 -- PostgreSQL schema for Spansh Galaxy dump (galaxy.schema.json)
 -- Time columns use timestamp without time zone by requirement.
 
+CREATE EXTENSION IF NOT EXISTS postgis;
+
 DROP SCHEMA if EXISTS elite CASCADE;
 CREATE SCHEMA elite;
 
@@ -792,3 +794,5 @@ CREATE INDEX idx_system_name ON elite.system (name);
 CREATE UNIQUE INDEX uq_system_power_single_null ON elite.system_power (system_id64) WHERE power IS NULL;
 CREATE UNIQUE INDEX uq_power_conflict_progress_single_null ON elite.power_conflict_progress (system_id64) WHERE power IS NULL;
 
+
+CREATE INDEX idx_allegiance ON elite.system (allegiance);

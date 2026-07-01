@@ -530,14 +530,13 @@ impl FragmentedGalaxyReader {
                 if self.cursor >= self.fragments.len() {
                     return Ok(None);
                 }
-                let path = self.fragments[self.cursor].clone();
-                let reader = GalaxyDumpStreamReader::new(&path)?;
+                let reader = GalaxyDumpStreamReader::new(&self.fragments[self.cursor])?;
                 self.current = Some(reader);
-                (self.on_fragment_open)(&path);
+                (self.on_fragment_open)(&self.fragments[self.cursor]);
             }
 
-            // Unwrap is sound: branch above just populated `self.current`.
-            let inner = self.current.as_mut().expect("inner reader must be set");
+            let inner = self.current.as_mut()
+                .expect("inner reader must be set");
             match inner.next_system()? {
                 Some(system) => return Ok(Some(system)),
                 None => {
