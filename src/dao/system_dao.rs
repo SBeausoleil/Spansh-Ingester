@@ -619,120 +619,120 @@ ON CONFLICT (id64) DO UPDATE SET name                         = EXCLUDED.name,
             })?;
         }
 
-        // Write station markets
-        for row in &rows.station_markets {
-            tx.execute(
-                "INSERT INTO elite.station_market (station_id, prohibited_commodities, update_time) \
+        if false {
+            // Write station markets
+            for row in &rows.station_markets {
+                tx.execute(
+                    "INSERT INTO elite.station_market (station_id, prohibited_commodities, update_time) \
                  VALUES ($1, $2, $3) \
                  ON CONFLICT (station_id) DO UPDATE SET \
                  prohibited_commodities = EXCLUDED.prohibited_commodities, update_time = EXCLUDED.update_time",
-                &[&row.station_id, &row.prohibited_commodities, &row.update_time],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station market".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
-        }
+                    &[&row.station_id, &row.prohibited_commodities, &row.update_time],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station market".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
 
-        // Write station market commodities
-        for row in &rows.station_market_commodities {
-            tx.execute(
-                "INSERT INTO elite.station_market_commodity (station_id, name, symbol, category, \
+            for row in &rows.station_market_commodities {
+                tx.execute(
+                    "INSERT INTO elite.station_market_commodity (station_id, name, symbol, category, \
                  commodity_id, demand, supply, buy_price, sell_price) \
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) \
                  ON CONFLICT (station_id, commodity_id) DO UPDATE SET \
                  name = EXCLUDED.name, symbol = EXCLUDED.symbol, category = EXCLUDED.category, \
                  demand = EXCLUDED.demand, supply = EXCLUDED.supply, buy_price = EXCLUDED.buy_price, \
                  sell_price = EXCLUDED.sell_price",
-                &[
-                    &row.station_id,
-                    &row.name,
-                    &row.symbol,
-                    &row.category,
-                    &row.commodity_id,
-                    &(row.demand as i32),
-                    &(row.supply as i32),
-                    &(row.buy_price as i32),
-                    &(row.sell_price as i32),
-                ],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station market commodity".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
-        }
+                    &[
+                        &row.station_id,
+                        &row.name,
+                        &row.symbol,
+                        &row.category,
+                        &row.commodity_id,
+                        &(row.demand as i32),
+                        &(row.supply as i32),
+                        &(row.buy_price as i32),
+                        &(row.sell_price as i32),
+                    ],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station market commodity".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
 
-        // Write station shipyards
-        for row in &rows.station_shipyards {
-            tx.execute(
-                "INSERT INTO elite.station_shipyard (station_id, update_time) \
+            // Write station shipyards
+            for row in &rows.station_shipyards {
+                tx.execute(
+                    "INSERT INTO elite.station_shipyard (station_id, update_time) \
                  VALUES ($1, $2) \
                  ON CONFLICT (station_id) DO UPDATE SET \
                  update_time = EXCLUDED.update_time",
-                &[&row.station_id, &row.update_time],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station shipyard".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
-        }
+                    &[&row.station_id, &row.update_time],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station shipyard".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
 
-        // Write station shipyard ships
-        for row in &rows.station_shipyard_ships {
-            tx.execute(
-                "INSERT INTO elite.station_shipyard_ship (station_id, name, symbol, ship_id) \
+            // Write station shipyard ships
+            for row in &rows.station_shipyard_ships {
+                tx.execute(
+                    "INSERT INTO elite.station_shipyard_ship (station_id, name, symbol, ship_id) \
                  VALUES ($1, $2, $3, $4) \
                  ON CONFLICT (station_id, ship_id) DO UPDATE SET \
                  name = EXCLUDED.name, symbol = EXCLUDED.symbol",
-                &[&row.station_id, &row.name, &row.symbol, &row.ship_id],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station shipyard ship".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
-        }
+                    &[&row.station_id, &row.name, &row.symbol, &row.ship_id],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station shipyard ship".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
 
-        // Write station outfittings
-        for row in &rows.station_outfittings {
-            tx.execute(
-                "INSERT INTO elite.station_outfitting (station_id, update_time) \
+            // Write station outfittings
+            for row in &rows.station_outfittings {
+                tx.execute(
+                    "INSERT INTO elite.station_outfitting (station_id, update_time) \
                  VALUES ($1, $2) \
                  ON CONFLICT (station_id) DO UPDATE SET \
                  update_time = EXCLUDED.update_time",
-                &[&row.station_id, &row.update_time],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station outfitting".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
-        }
+                    &[&row.station_id, &row.update_time],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station outfitting".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
 
-        // Write station outfitting modules
-        for row in &rows.station_outfitting_modules {
-            tx.execute(
-                "INSERT INTO elite.station_outfitting_module (station_id, name, symbol, module_id, class, \
+            // Write station outfitting modules
+            for row in &rows.station_outfitting_modules {
+                tx.execute(
+                    "INSERT INTO elite.station_outfitting_module (station_id, name, symbol, module_id, class, \
                  rating, category, ship) \
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
                  ON CONFLICT (station_id, module_id) DO UPDATE SET \
                  name = EXCLUDED.name, symbol = EXCLUDED.symbol, class = EXCLUDED.class, \
                  rating = EXCLUDED.rating, category = EXCLUDED.category, ship = EXCLUDED.ship",
-                &[
-                    &row.station_id,
-                    &row.name,
-                    &row.symbol,
-                    &row.module_id,
-                    &row.class,
-                    &row.rating,
-                    &row.category,
-                    &row.ship,
-                ],
-            ).or_raise(|| DaoError {
-                kind: DaoErrorKind::PostgresError,
-                message: "Failed to upsert station outfitting module".to_string(),
-                failed_system: Some(model.clone()),
-            })?;
+                    &[
+                        &row.station_id,
+                        &row.name,
+                        &row.symbol,
+                        &row.module_id,
+                        &row.class,
+                        &row.rating,
+                        &row.category,
+                        &row.ship,
+                    ],
+                ).or_raise(|| DaoError {
+                    kind: DaoErrorKind::PostgresError,
+                    message: "Failed to upsert station outfitting module".to_string(),
+                    failed_system: Some(model.clone()),
+                })?;
+            }
         }
-
         Ok(())
     }
 }

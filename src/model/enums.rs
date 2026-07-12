@@ -16,6 +16,7 @@ pub enum Allegiance {
     #[rename_serde_postgres("Pilots Federation")]
     PilotsFederation,
     Thargoid,
+    FrontlineSolutions
 }
 
 /// Government type from the Spansh dump.
